@@ -593,7 +593,6 @@ function showDayDetail(dateStr, userId){
   const sh = getShiftForDate(dateStr, DB.config);
   const abs = getAbsenceForUserOnDate(userId, dateStr, DB);
   const req = DB.requests.find(r=>r.userId===userId && r.date===dateStr && (r.status==='pendiente'||r.status==='autorizado'));
-  const cfg = DB.config;
   modal(`<h3>${esc(u.name)} — ${dateStr}</h3><p><strong>Turno:</strong> ${shiftLabel(sh)}</p>${abs?`<p><strong>Ausencia:</strong> ${esc(abs.type)}</p>`:''}${req?`<p><strong>Solicitud:</strong> ${req.status} (${esc(req.type)})</p>`:''}<div class="actions"><button class="secondary" id="modalCloseBtn">Cerrar</button></div>`);
   $('#modalCloseBtn').addEventListener('click', closeModal);
 }
@@ -679,16 +678,106 @@ function renderAdmin(root){
 }
 
 function adminPersonal(body){
-  const rows = DB.users.map(u=>`<tr><td><input data-uid="${u.id}" data-field="name" value="${esc(u.name)}"></td><td><input data-uid="${u.id}" data-field="username" value="${esc(u.username)}"></td><td><select data-uid="${u.id}" data-field="category">${['Subinspector','Oficial de Policía','Policía'].map(c=>`<option ${c===u.category?'selected':''}>${c}</option>`).join('')}</select></td><td style="text-align:center"><input type="checkbox" data-uid="${u.id}" data-field="isAdmin" ${u.isAdmin?'checked':''} style="width:auto"></td><td style="text-align:center"><input type="checkbox" data-uid="${u.id}" data-field="active" ${u.active!==false?'checked':''} style="width:auto"></td></tr>`).join('');
-  body.innerHTML = `<div class="panel"><h3>Personal</h3><table class="data-table"><thead><tr><th>Nombre</th><th>Usuario</th><th>Categoría</th><th>Admin</th><th>Activo</th></tr></thead><tbody>${rows}</tbody></table><div class="actions"><button id="savePersonalBtn">Guardar</button></div></div>`;
+  const rows = DB.users.map(u=>`<tr>
+    <td><input data-uid="${u.id}" data-field="name" value="${esc(u.name)}"></td>
+    <td><input data-uid="${u.id}" data-field="username" value="${esc(u.username)}"></td>
+    <td><select data-uid="${u.id}" data-field="category">${['Subinspector','Oficial de Policía','Policía'].map(c=>`<option ${c===u.category?'selected':''}>${c}</option>`).join('')}</select></td>
+    <td style="text-align:center"><input type="checkbox" data-uid="${u.id}" data-field="isAdmin" ${u.isAdmin?'checked':''} style="width:auto"></td>
+    <td style="text-align:center"><input type="checkbox" data-uid="${u.id}" data-field="active" ${u.active!==false?'checked':''} style="width:auto"></td>
+    <td style="text-align:center"><button class="ghost" data-pwd="${u.id}" style="font-size:12px;padding:4px 10px;white-space:nowrap">🔑 Cambiar</button></td>
+  </tr>`).join('');
+
+  body.innerHTML = `<div class="panel"><h3>Personal</h3>
+    <table class="data-table"><thead>
+      <tr><th>Nombre</th><th>Usuario</th><th>Categoría</th><th>Admin</th><th>Activo</th><th>Contraseña</th></tr>
+    </thead><tbody>${rows}</tbody></table>
+    <div class="actions"><button id="savePersonalBtn">Guardar</button></div></div>`;
+
   $('#savePersonalBtn').addEventListener('click', async ()=>{
-    const draft = DB.users.map(u=>{ const nameEl = document.querySelector(`[data-uid="${u.id}"][data-field="name"]`); const userEl = document.querySelector(`[data-uid="${u.id}"][data-field="username"]`); const catEl = document.querySelector(`[data-uid="${u.id}"][data-field="category"]`); const admEl = document.querySelector(`[data-uid="${u.id}"][data-field="isAdmin"]`); const actEl = document.querySelector(`[data-uid="${u.id}"][data-field="active"]`); return {...u, name:nameEl.value.trim(), username:userEl.value.trim(), category:catEl.value, isAdmin:admEl.checked, active:actEl.checked}; });
+    const draft = DB.users.map(u=>{
+      const nameEl = document.querySelector(`[data-uid="${u.id}"][data-field="name"]`);
+      const userEl = document.querySelector(`[data-uid="${u.id}"][data-field="username"]`);
+      const catEl  = document.querySelector(`[data-uid="${u.id}"][data-field="category"]`);
+      const admEl  = document.querySelector(`[data-uid="${u.id}"][data-field="isAdmin"]`);
+      const actEl  = document.querySelector(`[data-uid="${u.id}"][data-field="active"]`);
+      return {...u, name:nameEl.value.trim(), username:userEl.value.trim(), category:catEl.value, isAdmin:admEl.checked, active:actEl.checked};
+    });
     if(draft.some(u=>!u.name||!u.username)){ toast('Nombre y usuario obligatorios','err'); return; }
     const admins=draft.filter(u=>u.isAdmin&&u.active!==false);
     if(admins.length!==2){ toast('Debe haber 2 administradores activos','err'); return; }
     DB.users=draft; syncNightRotationLists(DB);
     log('users.update','Actualización de personal');
     await saveData(); toast('Actualizado','ok'); renderAdmin($('#viewRoot'));
+  });
+
+  $$('[data-pwd]', body).forEach(b=>b.addEventListener('click', ()=>openChangePasswordModal(b.dataset.pwd)));
+}
+
+function openChangePasswordModal(userId){
+  const u = DB.users.find(x=>x.id===userId);
+  if(!u) return;
+  modal(`
+    <h3>🔑 Cambiar contraseña</h3>
+    <p class="small muted" style="margin-top:0">
+      Usuario: <strong>${esc(u.name)}</strong> (<code>${esc(u.username)}</code>)
+    </p>
+    <div class="row">
+      <div>
+        <label>Nueva contraseña</label>
+        <input type="password" id="newPwd" minlength="4" autocomplete="new-password" placeholder="Mínimo 4 caracteres">
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div>
+        <label>Confirmar contraseña</label>
+        <input type="password" id="newPwd2" minlength="4" autocomplete="new-password" placeholder="Repite la contraseña">
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div>
+        <label style="display:flex;align-items:center;gap:8px;text-transform:none;color:var(--ink);font-size:13px">
+          <input type="checkbox" id="showPwd" style="width:auto"> Mostrar contraseñas
+        </label>
+      </div>
+    </div>
+    <div class="err small" id="pwdErr" style="color:var(--danger);min-height:18px;margin-top:8px"></div>
+    <div class="actions">
+      <button class="secondary" id="pwdCancel">Cancelar</button>
+      <button id="pwdSave">Guardar contraseña</button>
+    </div>
+  `);
+
+  $('#showPwd').addEventListener('change', e=>{
+    const t = e.target.checked ? 'text' : 'password';
+    $('#newPwd').type = t;
+    $('#newPwd2').type = t;
+  });
+  $('#pwdCancel').addEventListener('click', closeModal);
+
+  $('#pwdSave').addEventListener('click', async ()=>{
+    const p1 = $('#newPwd').value;
+    const p2 = $('#newPwd2').value;
+    const errEl = $('#pwdErr');
+    errEl.textContent = '';
+
+    if(p1.length < 4){ errEl.textContent = 'La contraseña debe tener al menos 4 caracteres.'; return; }
+    if(p1 !== p2){ errEl.textContent = 'Las contraseñas no coinciden.'; return; }
+    if(p1 === '1234'){ errEl.textContent = 'Elige una contraseña más segura (no uses 1234).'; return; }
+
+    const btn = $('#pwdSave');
+    btn.disabled = true; btn.textContent = 'Guardando…';
+    try{
+      const {hash, salt} = await hashPassword(p1, null);
+      u.passwordHash = hash;
+      u.salt = salt;
+      log('user.password', `Contraseña cambiada para ${u.username}`, u.id);
+      await saveData();
+      toast('Contraseña actualizada','ok');
+      closeModal();
+    }catch(e){
+      errEl.textContent = e.message || 'Error al guardar';
+      btn.disabled = false; btn.textContent = 'Guardar contraseña';
+    }
   });
 }
 
