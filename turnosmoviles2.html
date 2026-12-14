@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cuadrante Policía Nacional</title>
+<style>
+:root{
+  --bg:#f1f5f9;--panel:#fff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;
+  --brand:#1e3a8a;--brand2:#3b82f6;--danger:#dc2626;--ok:#16a34a;--warn:#f59e0b;
+  --M:#fef3c7;--Mt:#78350f;--T:#fed7aa;--Tt:#7c2d12;--N:#1e3a8a;--Nt:#fff;
+  --L:#bbf7d0;--Lt:#14532d;--P:#e9d5ff;--Pt:#5b21b6;--B:#fecaca;--Bt:#7f1d1d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);font-size:14px}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:8px 14px;background:var(--brand2);color:#fff;transition:.15s}
+button:hover{filter:brightness(1.07)}
+button.secondary{background:#e2e8f0;color:var(--ink)}
+button.danger{background:var(--danger)}
+button.ghost{background:transparent;color:var(--brand2);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand2);outline-offset:0;border-color:var(--brand2)}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+table{border-collapse:collapse;width:100%}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.spacer{flex:1}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600}
+.badge.ok{background:#dcfce7;color:#14532d}
+.badge.pend{background:#fef9c3;color:#713f12}
+.badge.deny{background:#fee2e2;color:#7f1d1d}
+.badge.info{background:#dbeafe;color:#1e40af}
+
+.center-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.card{background:#fff;border-radius:14px;padding:24px;box-shadow:0 4px 20px rgba(15,23,42,.06);border:1px solid var(--line)}
+.login-card{width:360px;max-width:100%}
+.login-card h1{margin:0 0 4px;font-size:22px}
+.login-card p{margin:0 0 20px;color:var(--muted);font-size:13px}
+.login-card .field{margin-bottom:12px}
+.login-card .err{color:var(--danger);font-size:12px;min-height:16px;margin-top:6px}
+
+#mainApp{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+#sidebar{background:var(--brand);color:#fff;padding:16px 12px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow-y:auto}
+#sidebar .brand{font-weight:800;font-size:15px;padding:8px 10px 16px;letter-spacing:.02em;border-bottom:1px solid rgba(255,255,255,.15);margin-bottom:8px}
+#sidebar .brand small{display:block;font-weight:500;opacity:.7;font-size:11px;margin-top:2px}
+#sidebar a{color:#cbd5e1;text-decoration:none;padding:9px 10px;border-radius:8px;font-size:13px;display:flex;align-items:center;gap:8px;transition:.15s}
+#sidebar a:hover{background:rgba(255,255,255,.08);color:#fff}
+#sidebar a.active{background:var(--brand2);color:#fff}
+#sidebar .user-box{margin-top:auto;padding:10px;border-top:1px solid rgba(255,255,255,.15);font-size:12px}
+#sidebar .user-box strong{display:block;font-size:13px}
+#sidebar .user-box .logout{margin-top:8px;width:100%;background:rgba(255,255,255,.1);color:#fff;font-size:12px;padding:6px}
+main{padding:20px 24px;min-width:0}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.topbar h2{margin:0;font-size:20px}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi .l{font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:600;letter-spacing:.03em}
+.kpi .v{font-size:20px;font-weight:700;margin-top:4px}
+
+.cal-scroll{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff;max-height:calc(100vh - 260px)}
+.cal{border-collapse:separate;border-spacing:0;font-size:12px;min-width:max-content}
+.cal th,.cal td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;text-align:center;vertical-align:middle}
+.cal thead th{position:sticky;top:0;background:#f8fafc;z-index:2;font-weight:600;padding:6px 4px;font-size:11px;color:var(--muted);min-width:38px}
+.cal thead th.wk{color:var(--danger)}
+.cal tbody th{position:sticky;left:0;background:#fff;text-align:left;padding:8px 10px;z-index:1;min-width:180px;font-weight:600;border-right:2px solid var(--line)}
+.cal .cat{font-size:10px;color:var(--muted);font-weight:500;display:block;margin-top:1px}
+.cal td{height:34px;min-width:38px;font-weight:700;font-size:11px;position:relative;cursor:pointer}
+.cal td:hover{outline:2px solid var(--brand2);outline-offset:-2px}
+.sh-M{background:var(--M);color:var(--Mt)}
+.sh-T{background:var(--T);color:var(--Tt)}
+.sh-N{background:var(--N);color:var(--Nt)}
+.sh-L{background:var(--L);color:var(--Lt)}
+.sh-P{background:var(--P);color:var(--Pt)}
+.sh-B{background:var(--B);color:var(--Bt)}
+.sh-PEND{box-shadow:inset 0 0 0 2px var(--warn)}
+.cal td .sub{display:block;font-size:9px;font-weight:600;margin-top:1px;opacity:.9}
+.cal td.today{box-shadow:inset 0 0 0 2px var(--brand2)}
+
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.panel h3{margin:0 0 12px;font-size:15px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row > *{flex:1;min-width:0}
+.row.tight > *{flex:0 0 auto}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.data-table{width:100%;font-size:13px}
+.data-table th{background:#f8fafc;text-align:left;padding:8px 10px;font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);border-bottom:1px solid var(--line)}
+.data-table td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.data-table tr:hover td{background:#f8fafc}
+
+#toast{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:8px;z-index:9999}
+.toast{background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.2);font-size:13px;animation:in .2s}
+.toast.err{background:var(--danger)}
+.toast.ok{background:var(--ok)}
+@keyframes in{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+
+#modalBg{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:#fff;border-radius:14px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:20px}
+.modal h3{margin:0 0 12px}
+.modal .actions{margin-top:16px;justify-content:flex-end}
+
+.setup-wrap{max-width:1000px;margin:24px auto;padding:0 16px}
+.setup-wrap h1{font-size:22px;margin:0 0 4px}
+.setup-wrap .sub{color:var(--muted);margin:0 0 20px}
+.setup-users td{padding:6px 4px}
+.setup-users input{min-width:100px}
+.help{font-size:12px;color:var(--muted);margin-top:6px}
+
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;flex-wrap:wrap}
+.tabs button{background:transparent;color:var(--muted);border-radius:0;border-bottom:2px solid transparent;padding:10px 14px;font-weight:600;font-size:13px}
+.tabs button.active{color:var(--brand);border-bottom-color:var(--brand)}
+.tabs button:hover{filter:none;background:#f1f5f9}
+
+#netLoading{position:fixed;inset:0;background:rgba(15,23,42,.35);z-index:200;display:none;align-items:center;justify-content:center}
+#netLoading.show{display:flex}
+#netLoading .box{background:#fff;padding:20px 28px;border-radius:12px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.2)}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div id="bootScreen" class="center-screen">
+    <div class="card login-card" style="text-align:center">
+      <h1>Cargando…</h1>
+      <p>Conectando con la base de datos</p>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="modalRoot"></div>
+<div id="netLoading"><div class="box">Guardando en la nube…</div></div>
+
+<script>
+/* =========================================================
+   CONFIGURACIÓN DE SUPABASE
+   ========================================================= */
+const SUPABASE_URL = 'https://cobauykdxthtntgubatt.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_5c2CV8W2cqw7XaErtSLfdw_-yaV9MzP';
+
+/* =========================================================
+   UTILIDADES
+   ========================================================= */
+const $ = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+const esc = s => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate = d => d instanceof Date ? `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}` : String(d).slice(0,10);
+const parseDate = s => new Date(s.slice(0,10)+'T00:00:00');
+const todayStr = () => fmtDate(new Date());
+const addDays = (s,n)=>{const d=parseDate(s);d.setDate(d.getDate()+n);return fmtDate(d);};
+const diffDays = (a,b)=>Math.round((parseDate(b)-parseDate(a))/86400000);
+const cap = s => s.charAt(0).toUpperCase()+s.slice(1);
+const uid = ()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+const DOW = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const MONTHS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+
+const MIN_WORKING_NIGHT = 4;
+
+function toast(msg, type='', ms=3200){
+  const el = document.createElement('div');
+  el.className = 'toast '+type;
+  el.textContent = msg;
+  $('#toast').appendChild(el);
+  setTimeout(()=>el.remove(), ms);
+}
+function modal(html){
+  $('#modalRoot').innerHTML = `<div id="modalBg"><div class="modal" id="modalBox">${html}</div></div>`;
+  return $('#modalBox');
+}
+function closeModal(){ $('#modalRoot').innerHTML = ''; }
+function showNetLoading(show){ $('#netLoading').classList.toggle('show', !!show); }
+
+/* =========================================================
+   CRIPTOGRAFÍA
+   ========================================================= */
+const crypto_ = window.crypto?.subtle ? window.crypto : null;
+const bytesToB64 = b => btoa(String.fromCharCode(...b));
+const b64ToBytes = s => Uint8Array.from(atob(s), c=>c.charCodeAt(0));
+
+async function hashPassword(password, saltB64){
+  if(!crypto_) throw new Error('Web Crypto no disponible');
+  const enc = new TextEncoder();
+  const salt = saltB64 ? b64ToBytes(saltB64) : crypto.getRandomValues(new Uint8Array(16));
+  const key = await crypto_.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto_.subtle.deriveBits({name:'PBKDF2', salt, iterations:60000, hash:'SHA-256'}, key, 256);
+  return { hash: bytesToB64(new Uint8Array(bits)), salt: bytesToB64(salt) };
+}
+async function verifyPassword(password, hashB64, saltB64){
+  const {hash} = await hashPassword(password, saltB64);
+  if(hash.length !== hashB64.length) return false;
+  let diff = 0;
+  for(let i=0;i<hash.length;i++) diff |= hash.charCodeAt(i) ^ hashB64.charCodeAt(i);
+  return diff === 0;
+}
+
+/* =========================================================
+   ALMACENAMIENTO SUPABASE
+   ========================================================= */
+const CloudDB = {
+  async fetch() {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/cuadrante_data?id=eq.1&select=data`, {
+      headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` }
+    });
+    if (!res.ok) { const txt = await res.text(); throw new Error(`Error al cargar (${res.status}): ${txt.slice(0,200)}`); }
+    const rows = await res.json();
+    if (!rows || rows.length === 0) return null;
+    return rows[0].data;
+  },
+  async save(data) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/cuadrante_data?id=eq.1`, {
+      method: 'PATCH',
+      headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+      body: JSON.stringify({ data: data, updated_at: new Date().toISOString() })
+    });
+    if (!res.ok) { const txt = await res.text(); throw new Error(`Error al guardar (${res.status}): ${txt.slice(0,200)}`); }
+    return true;
+  }
+};
+
+/* =========================================================
+   MODELO
+   ========================================================= */
+function defaultConfig(){
+  return {
+    cycleStart: todayStr(), morningDays: 2, afternoonDays: 2, nightDays: 2, restDays: 4,
+    shiftTimes: { M: { start:'07:00', end:'15:00' }, T: { start:'15:00', end:'23:00' }, N: { start:'23:00', end:'07:00' } },
+    firstReleaseTime: '00:00', secondReleaseTime: '03:30', minWorkingNight: 4,
+    includeSubinspectorInNightReleases: false, inactivityMinutes: 30, maxPermisosDia: 3
+  };
+}
+function defaultDB(){
+  return { version: 2, createdAt: new Date().toISOString(), config: defaultConfig(), users: [], requests: [], absences: [], nightReleases: [], rotation: { listA: [], listB: [] }, history: [] };
+}
+
+let DB = null;
+let lastPersistedDB = null;
+let currentUser = null;
+let inactivityTimer = null;
+let inactivityHandlersInstalled = false;
+let currentView = 'dashboard';
+let currentMonth = todayStr().slice(0,7);
+let currentTab = '';
+
+async function saveData(){
+  if(!DB) throw new Error('No hay datos cargados.');
+  const nextSnapshot = JSON.stringify(DB);
+  showNetLoading(true);
+  try { await CloudDB.save(DB); lastPersistedDB = nextSnapshot; return true; }
+  catch(e) { if(lastPersistedDB){ DB = JSON.parse(lastPersistedDB); if(currentUser) currentUser = DB.users.find(u=>u.id===currentUser.id) || null; } throw e; }
+  finally { showNetLoading(false); }
+}
+
+/* =========================================================
+   LÓGICA
+   ========================================================= */
+function log(action, detail, userIdOverride){
+  if(!DB) return;
+  DB.history.unshift({ id: uid(), ts: new Date().toISOString(), userId: userIdOverride || (currentUser?.id || 'sistema'), username: (userIdOverride ? (DB.users.find(u=>u.id===userIdOverride)?.username || userIdOverride) : (currentUser?.username || 'sistema')), action, detail: detail || '' });
+  if(DB.history.length > 5000) DB.history.length = 5000;
+}
+function cycleLen(cfg){ return cfg.morningDays + cfg.afternoonDays + cfg.nightDays + cfg.restDays; }
+function getShiftForDate(dateStr, cfg){
+  if(!cfg.cycleStart) return 'L';
+  const start = parseDate(cfg.cycleStart);
+  const d = parseDate(dateStr);
+  const days = Math.round((d - start)/86400000);
+  const len = cycleLen(cfg);
+  if(len <= 0) return 'L';
+  const pos = ((days % len) + len) % len;
+  let p = pos;
+  if(p < cfg.morningDays) return 'M'; p -= cfg.morningDays;
+  if(p < cfg.afternoonDays) return 'T'; p -= cfg.afternoonDays;
+  if(p < cfg.nightDays) return 'N';
+  return 'L';
+}
+function shiftLabel(s){ return {M:'Mañana',T:'Tarde',N:'Noche',L:'Libranza'}[s] || s; }
+
+const ABSENCE_TYPES = ['Vacaciones','Asuntos propios','Permiso','Baja','Formación','Otra ausencia'];
+function getAbsenceForUserOnDate(userId, dateStr, db){ return db.absences.find(a => a.userId===userId && dateStr>=a.startDate && dateStr<=a.endDate); }
+function requestCoversDate(r, dateStr){ if(!r) return false; const start = r.startDate || r.date; const end = r.endDate || r.date || start; return !!start && !!end && dateStr >= start && dateStr <= end; }
+function getApprovedPermissionOnDate(userId, dateStr, db){ return db.requests.find(r => r.userId===userId && r.status==='autorizado' && requestCoversDate(r,dateStr)); }
+function getPendingPermissionOnDate(userId, dateStr, db){ return db.requests.find(r => r.userId===userId && r.status==='pendiente' && requestCoversDate(r,dateStr)); }
+function getNightStatusForUserOnDate(userId, dateStr, db){
+  const absence = getAbsenceForUserOnDate(userId,dateStr,db);
+  const approvedRequest = getApprovedPermissionOnDate(userId,dateStr,db);
+  const pendingRequest = getPendingPermissionOnDate(userId,dateStr,db);
+  return { absence, approvedRequest, pendingRequest, unavailable: !!(absence || approvedRequest || pendingRequest), countsAsRest: !!((absence && absence.countsAsRest) || (approvedRequest && approvedRequest.countsAsRest !== false)) };
+}
+function isSubinspector(u){ return u.category==='Subinspector'; }
+function isOficial(u){ return u.category==='Oficial de Policía'; }
+
+function syncNightRotationLists(db){
+  db.rotation = db.rotation || {listA:[],listB:[]};
+  const activeUsers = (db.users || []).filter(u=>u.active!==false);
+  const activeIds = new Set(activeUsers.map(u=>u.id));
+  const subIds = new Set(activeUsers.filter(isSubinspector).map(u=>u.id));
+  for(const key of ['listA','listB']){
+    let list = Array.isArray(db.rotation[key]) ? db.rotation[key] : [];
+    list = list.filter(id=>activeIds.has(id) && (db.config.includeSubinspectorInNightReleases===true || !subIds.has(id)));
+    if(db.config.includeSubinspectorInNightReleases===true){ activeUsers.forEach(u=>{ if(!list.includes(u.id)) list.push(u.id); }); }
+    else { activeUsers.filter(u=>!isSubinspector(u)).forEach(u=>{ if(!list.includes(u.id)) list.push(u.id); }); }
+    db.rotation[key] = list;
+  }
+}
+
+function validatePermission(userId, dateStr, db, ignoreRequestId){
+  const user = db.users.find(u=>u.id===userId);
+  if(!user || user.active===false) return {ok:false, msg:'Usuario no encontrado o inactivo.'};
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(dateStr) || Number.isNaN(parseDate(dateStr).getTime())) return {ok:false, msg:'La fecha no es válida.'};
+  const abs = getAbsenceForUserOnDate(userId, dateStr, db);
+  if(abs) return {ok:false, msg:`Ya tiene una ausencia registrada (${abs.type}) para ese día.`};
+  const relevant = db.requests.filter(r => r.id !== ignoreRequestId && (r.status==='pendiente' || r.status==='autorizado') && requestCoversDate(r, dateStr));
+  const duplicate = relevant.find(r=>r.userId===userId);
+  if(duplicate) return {ok:false, msg:'Ya tiene una solicitud o permiso que cubre esa fecha.'};
+  const max = Math.max(1, Number(db.config.maxPermisosDia)||3);
+  if(relevant.length >= max) return {ok:false, msg:`Ya hay ${relevant.length} personas con permiso (máximo ${max}).`};
+  const hasSubInsp = relevant.some(r => { const u=db.users.find(x=>x.id===r.userId); return u && isSubinspector(u); });
+  const hasOficial = relevant.some(r => { const u=db.users.find(x=>x.id===r.userId); return u && isOficial(u); });
+  if(isSubinspector(user) && hasOficial) return {ok:false, msg:'No puede coincidir con el Oficial.'};
+  if(isOficial(user) && hasSubInsp) return {ok:false, msg:'No puede coincidir con el Subinspector.'};
+  return {ok:true};
+}
+
+function nightShiftDatesBetween(startDate, endDate, cfg){
+  const out = []; let d = startDate; const limit = diffDays(startDate, endDate);
+  for(let i=0;i<=limit;i++){ if(getShiftForDate(d,cfg) === 'N') out.push(d); d = addDays(d,1); }
+  return out;
+}
+function emptyState(users){ const st = { A:{}, B:{}, nextAId:null }; users.forEach(u=>{ st.A[u.id] = { count:0, lastDate:'0000-00-00' }; st.B[u.id] = { count:0, lastDate:'0000-00-00' }; }); return st; }
+function pickNextInRotation(candidates, rotationList, nextId){
+  if(!candidates || !candidates.length) return null;
+  const order = Array.isArray(rotationList) ? rotationList.filter(Boolean) : [];
+  if(!order.length) return candidates[0];
+  let start = nextId ? order.indexOf(nextId) : 0;
+  if(start < 0) start = 0;
+  for(let offset=0; offset<order.length; offset++){ const id = order[(start + offset) % order.length]; const candidate = candidates.find(u=>u.id===id); if(candidate) return candidate; }
+  return candidates[0];
+}
+function nextRotationId(rotationList, selectedId){
+  const order = Array.isArray(rotationList) ? rotationList.filter(Boolean) : [];
+  if(!order.length) return null;
+  const index = order.indexOf(selectedId);
+  if(index < 0) return order[0];
+  return order[(index + 1) % order.length];
+}
+function pickBest(candidates, state, phase, rotationList){
+  const scored = candidates.map(u=>{ const s = state[phase][u.id] || {count:0,lastDate:'0000-00-00'}; const idx = rotationList.indexOf(u.id); return { u, count:s.count, last:s.lastDate, rot: idx<0 ? 999 : idx }; });
+  scored.sort((a,b)=>{ if(a.count !== b.count) return a.count - b.count; if(a.last !== b.last) return a.last < b.last ? -1 : 1; return a.rot - b.rot; });
+  return scored;
+}
+
+function computeNightAssignment(dateStr, db, state){
+  const cfg = db.config;
+  const users = db.users.filter(u=>u.active!==false);
+  if(getShiftForDate(dateStr, cfg) !== 'N'){
+    return { date:dateStr, phase1:null, phase2:[], working:[], absent:[], pendingAbsences:[], staffingShortage:0, reasons:{}, source:'no-night' };
+  }
+  const absent = [], pendingAbsences = [], available = [];
+  for(const u of users){
+    const status = getNightStatusForUserOnDate(u.id, dateStr, db);
+    if(status.unavailable){ absent.push(u); if(status.pendingRequest && !status.approvedRequest && !status.absence) pendingAbsences.push(u); }
+    else { available.push(u); }
+  }
+  const minWork = MIN_WORKING_NIGHT;
+  const reasons = {};
+  let phase1 = null, phase2 = [], working = [];
+  if(available.length <= minWork){
+    working = available.slice();
+    const shortage = Math.max(0, minWork - available.length);
+    reasons.phase1 = shortage ? `ALERTA: solo hay ${available.length} efectivos disponibles; faltan ${shortage} para el mínimo de ${minWork}. No se asigna salida.` : `No se asigna salida: deben permanecer al menos ${minWork} efectivos.`;
+    reasons.phase2 = reasons.phase1;
+    return { date:dateStr, phase1, phase2, working, absent, pendingAbsences, staffingShortage:shortage, reasons, source:'computed', available };
+  }
+  const includeSubinspector = cfg.includeSubinspectorInNightReleases === true;
+  const eligible = available.filter(u => includeSubinspector || !isSubinspector(u));
+  if(!eligible.length){
+    working = available.slice();
+    reasons.phase1 = 'No hay candidatos en la lista automática.';
+    reasons.phase2 = reasons.phase1;
+    return { date:dateStr, phase1, phase2, working, absent, pendingAbsences, staffingShortage:Math.max(0,minWork-available.length), reasons, source:'computed', available };
+  }
+  phase1 = pickNextInRotation(eligible, db.rotation.listA || [], state.nextAId);
+  if(phase1){
+    const nextName = (db.rotation.listA || []).map(id=>users.find(u=>u.id===id)).filter(Boolean);
+    const idx = nextName.findIndex(u=>u.id===phase1.id);
+    reasons.phase1 = `${phase1.name} — seleccionado por orden correlativo de primera libranza (posición ${idx>=0?idx+1:'de reserva'}).`;
+  }
+  const remainingEligible = eligible.filter(u=>u.id !== phase1?.id);
+  const maxSecond = Math.max(0, Math.min(2, available.length - minWork - 1));
+  const scoredB = pickBest(remainingEligible, state, 'B', db.rotation.listB || []);
+  phase2 = scoredB.slice(0, maxSecond).map(s=>s.u);
+  if(phase2.length){ reasons.phase2 = phase2.map((u,i)=>{ const sc = scoredB[i]; return `${u.name} (${sc.count} descansos previos)`; }).join('; '); }
+  else { reasons.phase2 = 'No hay margen para más salidas sin dejar menos de '+minWork+' personas.'; }
+  working = available.filter(u=>u.id!==phase1?.id && !phase2.some(x=>x.id===u.id));
+  return { date:dateStr, phase1, phase2, working, absent, pendingAbsences, staffingShortage:Math.max(0,minWork-working.length), reasons, source:'computed', available };
+}
+
+function simulateNights(startDate, endDate, db, overridesMap){
+  const users = db.users.filter(u=>u.active!==false);
+  const state = emptyState(users);
+  const out = [];
+  if(!startDate || !endDate || endDate < startDate) return out;
+  const nights = nightShiftDatesBetween(startDate, endDate, db.config);
+  for(const dateStr of nights){
+    const statusById = new Map();
+    const absentIds = new Set();
+    users.forEach(u=>{
+      const status = getNightStatusForUserOnDate(u.id,dateStr,db);
+      statusById.set(u.id,status);
+      if(status.unavailable) absentIds.add(u.id);
+      if(status.countsAsRest){
+        state.A[u.id] = state.A[u.id] || {count:0,lastDate:'0000-00-00'};
+        state.B[u.id] = state.B[u.id] || {count:0,lastDate:'0000-00-00'};
+        state.A[u.id].count += 1; state.A[u.id].lastDate = dateStr;
+        state.B[u.id].count += 1; state.B[u.id].lastDate = dateStr;
+      }
+    });
+    let result;
+    const override = overridesMap?.[dateStr];
+    if(override){
+      const p1Id = typeof override.phase1 === 'string' ? override.phase1 : (override.phase1?.id || null);
+      const requestedP2 = (override.phase2 || []).map(x => typeof x === 'string' ? x : x?.id).filter(Boolean);
+      const available = users.filter(u=>!absentIds.has(u.id));
+      const eligibleIds = new Set(available.filter(u=>db.config.includeSubinspectorInNightReleases===true || !isSubinspector(u)).map(u=>u.id));
+      let p1 = available.length > MIN_WORKING_NIGHT && eligibleIds.has(p1Id) ? (available.find(u=>u.id===p1Id) || null) : null;
+      let p2Ids = [...new Set(requestedP2)].filter(id=>id!==p1?.id && eligibleIds.has(id));
+      const maxSecond = Math.max(0, Math.min(2, available.length - (p1?1:0) - MIN_WORKING_NIGHT));
+      p2Ids = p2Ids.slice(0,maxSecond);
+      if(!p1 && !p2Ids.length){ result = computeNightAssignment(dateStr, db, state); }
+      else {
+        result = { date: dateStr, phase1: p1, phase2: p2Ids.map(id=>users.find(u=>u.id===id)).filter(Boolean), working: available.filter(u=>u.id!==p1?.id && !p2Ids.includes(u.id)), absent: users.filter(u=>absentIds.has(u.id)), pendingAbsences: users.filter(u=>statusById.get(u.id)?.pendingRequest && !statusById.get(u.id)?.approvedRequest && !statusById.get(u.id)?.absence), staffingShortage:Math.max(0, MIN_WORKING_NIGHT - available.filter(u=>u.id!==p1?.id && !p2Ids.includes(u.id)).length), reasons: override.reasons || { manual:'Asignación manual vigente.' }, source:'recorded' };
+      }
+    } else { result = computeNightAssignment(dateStr, db, state); }
+    result.date = dateStr;
+    if(result.staffingShortage===undefined){ result.staffingShortage = Math.max(0, MIN_WORKING_NIGHT - (result.working||[]).length); }
+    if(result.phase1){
+      state.nextAId = nextRotationId(db.rotation.listA || [], result.phase1.id);
+      state.A[result.phase1.id] = state.A[result.phase1.id] || {count:0,lastDate:'0000-00-00'};
+      state.A[result.phase1.id].count += 1; state.A[result.phase1.id].lastDate = dateStr;
+    }
+    (result.phase2 || []).forEach(u=>{
+      state.B[u.id] = state.B[u.id] || {count:0,lastDate:'0000-00-00'};
+      state.B[u.id].count += 1; state.B[u.id].lastDate = dateStr;
+    });
+    out.push(result);
+  }
+  return out;
+}
+
+function getRecordedOverridesMap(db){
+  const map = {}, byDate = {};
+  db.nightReleases.filter(r => r.isManual === true || r.source === 'manual').forEach(r=>{ (byDate[r.date] = byDate[r.date] || []).push(r); });
+  for(const date in byDate){
+    const arr = byDate[date];
+    const p1 = arr.find(r=>r.phase===1);
+    const p2 = arr.filter(r=>r.phase===2).map(r=>r.userId);
+    map[date] = { phase1: p1?.userId || null, phase2: p2, reasons: { manual: arr.some(r=>r.isManual) ? 'Registrado manualmente' : 'Registrado' } };
+  }
+  return map;
+}
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+function renderApp(){
+  const app = $('#app');
+  try{
+    if(!DB){ app.innerHTML = bootScreenHTML(); return; }
+    if(!currentUser){ app.innerHTML = loginScreenHTML(); bindLogin(); return; }
+    app.innerHTML = shellHTML();
+    bindShell();
+    navigateTo(currentView);
+    startInactivityTimer();
+  }catch(err){
+    console.error('Error al dibujar:', err);
+    app.innerHTML = `<div class="center-screen"><div class="card" style="max-width:680px;width:100%"><h1>Error al generar pantalla</h1><pre style="white-space:pre-wrap;background:#f8fafc;padding:12px;border-radius:8px;font-size:12px">${esc(err?.message || String(err))}</pre><div class="actions"><button id="retryRenderBtn">Volver a intentar</button></div></div></div>`;
+    $('#retryRenderBtn')?.addEventListener('click', ()=>renderApp());
+  }
+}
+
+function bootScreenHTML(){
+  return `<div class="center-screen"><div class="card login-card" style="text-align:center;max-width:520px"><h1>Cuadrante PN</h1><p>Cargando datos…</p><button id="retryBootBtn" style="width:100%;padding:12px;margin-top:8px">🔄 Reintentar</button></div></div>`;
+}
+
+function loginScreenHTML(){
+  return `<div class="center-screen"><form class="card login-card" id="loginForm"><h1>Iniciar sesión</h1><p>Cuadrante Policía Nacional</p><div class="field"><label>Usuario</label><input name="username" autocomplete="username" required></div><div class="field"><label>Contraseña</label><input name="password" type="password" autocomplete="current-password" required></div><div class="err" id="loginErr"></div><button type="submit" style="width:100%;margin-top:8px">Entrar</button></form></div>`;
+}
+
+function bindLogin(){
+  $('#loginForm').addEventListener('submit', async e=>{
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const u = DB.users.find(x=>x.username.toLowerCase()===String(fd.get('username')).toLowerCase().trim());
+    const err = $('#loginErr'); err.textContent = '';
+    if(!u){ err.textContent='Usuario no encontrado'; return; }
+    if(u.active===false){ err.textContent='Cuenta desactivada'; return; }
+    try{
+      const ok = await verifyPassword(String(fd.get('password')), u.passwordHash, u.salt);
+      if(!ok){ err.textContent='Contraseña incorrecta'; return; }
+      currentUser = u;
+      log('login', `Inicio de sesión de ${u.username}`, u.id);
+      await saveData();
+      renderApp();
+    }catch(ex){ err.textContent = ex.message || 'Error'; }
+  });
+}
+
+function shellHTML(){
+  const u = currentUser;
+  const admin = u.isAdmin;
+  return `<div id="mainApp"><aside id="sidebar"><div class="brand">Cuadrante PN<small>7 componentes</small></div><a href="#" data-view="dashboard">📊 Panel</a><a href="#" data-view="calendario">🗓️ Cuadrante</a><a href="#" data-view="solicitar">✉️ Solicitar libranza</a><a href="#" data-view="mis-solicitudes">📋 Mis solicitudes</a><a href="#" data-view="proximas-noches">🌙 Próximas noches</a><a href="#" data-view="historial">📜 Historial</a>${admin ? `<a href="#" data-view="admin">⚙️ Administración</a>` : ''}<div class="user-box"><strong>${esc(u.name)}</strong><span class="muted">${esc(u.category)}${admin?' · Admin':''}</span><button class="logout" id="logoutBtn">Cerrar sesión</button></div></aside><main><div class="topbar"><h2 id="viewTitle">Panel</h2><div class="spacer"></div><button class="ghost" id="backupBtn">💾 Backup</button></div><div id="viewRoot"></div></main></div>`;
+}
+
+function bindShell(){
+  $$('#sidebar a').forEach(a=>{ a.addEventListener('click', e=>{ e.preventDefault(); navigateTo(a.dataset.view); }); });
+  $('#logoutBtn').addEventListener('click', ()=>{ if(currentUser) log('logout', `Cierre de sesión`, currentUser.id); currentUser = null; if(inactivityTimer){ clearTimeout(inactivityTimer); inactivityTimer=null; } saveData(); renderApp(); });
+  $('#backupBtn').addEventListener('click', exportBackup);
+}
+
+function navigateTo(view){
+  currentView = view; currentTab = '';
+  $$('#sidebar a').forEach(a=>a.classList.toggle('active', a.dataset.view===view));
+  const titles = { dashboard:'Panel', calendario:'Cuadrante', solicitar:'Solicitar libranza', 'mis-solicitudes':'Mis solicitudes', 'proximas-noches':'Próximas noches', historial:'Historial', admin:'Administración' };
+  $('#viewTitle').textContent = titles[view] || '';
+  const root = $('#viewRoot');
+  if(view==='dashboard') renderDashboard(root);
+  else if(view==='calendario') renderCalendario(root);
+  else if(view==='solicitar') renderSolicitar(root);
+  else if(view==='mis-solicitudes') renderMisSolicitudes(root);
+  else if(view==='proximas-noches') renderProximasNoches(root);
+  else if(view==='historial') renderHistorial(root);
+  else if(view==='admin') renderAdmin(root);
+}
+
+function renderDashboard(root){
+  const today = todayStr();
+  const cfg = DB.config;
+  const shiftToday = getShiftForDate(today, cfg);
+  const endFc = addDays(today, 60);
+  const overrides = getRecordedOverridesMap(DB);
+  const sim = simulateNights(cfg.cycleStart > today ? today : cfg.cycleStart, endFc, DB, overrides);
+  const futureNights = sim.filter(n=>n.date >= today);
+  const firstNext = futureNights[0];
+  const nextP1 = firstNext?.phase1;
+  const pendingCount = DB.requests.filter(r=>r.status==='pendiente').length;
+  const serviceCount = DB.users.filter(u=>u.active!==false && getShiftForDate(today,cfg)!=='L' && !getNightStatusForUserOnDate(u.id,today,DB).unavailable).length;
+  const restCount = DB.users.filter(u=>u.active!==false && getShiftForDate(today,cfg)==='L').length;
+  root.innerHTML = `<div class="kpis"><div class="kpi"><div class="l">Turno hoy</div><div class="v">${shiftLabel(shiftToday)}</div></div><div class="kpi"><div class="l">De servicio</div><div class="v">${serviceCount}</div></div><div class="kpi"><div class="l">De libranza</div><div class="v">${restCount}</div></div><div class="kpi"><div class="l">Pendientes</div><div class="v">${pendingCount}</div></div><div class="kpi"><div class="l">Próx. salida</div><div class="v" style="font-size:14px">${nextP1?esc(nextP1.name.split(' ')[0]):'—'}</div></div></div><div class="panel"><h3>Resumen próxima noche (${firstNext?.date || '—'})</h3>${firstNext ? `<div class="row tight" style="gap:16px;flex-wrap:wrap"><div><span class="small muted">Salida ${esc(cfg.firstReleaseTime)}:</span> <strong>${firstNext.phase1?esc(firstNext.phase1.name):'—'}</strong></div><div><span class="small muted">Salidas ${esc(cfg.secondReleaseTime)}:</span> <strong>${firstNext.phase2.map(u=>esc(u.name.split(' ')[0])).join(', ')||'—'}</strong></div><div><span class="small muted">Permanecen:</span> ${firstNext.working.map(u=>esc(u.name.split(' ')[0])).join(', ')||'—'}</div></div>` : `<p class="muted">No hay noches próximas.</p>`}</div><div class="panel"><h3>Cuadrante del mes</h3>${calendarHTML(currentMonth)}</div>`;
+  bindCalendar(root);
+}
+
+function calendarHTML(monthStr){
+  const cfg = DB.config;
+  const [y,m] = monthStr.split('-').map(Number);
+  const monthStart = `${y}-${String(m).padStart(2,'0')}-01`;
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const monthEnd = `${y}-${String(m).padStart(2,'0')}-${String(daysInMonth).padStart(2,'0')}`;
+  const users = DB.users.filter(u=>u.active!==false);
+  const simulationStart = cfg.cycleStart && cfg.cycleStart < monthStart ? cfg.cycleStart : monthStart;
+  const nightPlan = simulateNights(simulationStart, monthEnd, DB, getRecordedOverridesMap(DB));
+  const releaseByUserDate = new Map();
+  nightPlan.forEach(n=>{ if(n.phase1) releaseByUserDate.set(`${n.date}|${n.phase1.id}`, 1); (n.phase2 || []).forEach(u=>releaseByUserDate.set(`${n.date}|${u.id}`, 2)); });
+  let head = `<tr><th style="min-width:180px">Componente</th>`;
+  for(let d=1; d<=daysInMonth; d++){ const dateStr = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`; const dow = parseDate(dateStr).getDay(); const cls = (dow===0||dow===6) ? 'wk' : ''; head += `<th class="${cls}">${d}<br><span style="font-weight:400;font-size:10px">${DOW[dow]}</span></th>`; }
+  head += `</tr>`;
+  let body = '';
+  for(const u of users){
+    body += `<tr><th><span>${esc(u.name)}</span><span class="cat">${esc(u.category)}</span></th>`;
+    for(let d=1; d<=daysInMonth; d++){
+      const dateStr = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const sh = getShiftForDate(dateStr, cfg);
+      const abs = getAbsenceForUserOnDate(u.id, dateStr, DB);
+      const pend = getPendingPermissionOnDate(u.id, dateStr, DB);
+      const ap = getApprovedPermissionOnDate(u.id, dateStr, DB);
+      let cls='', label='', sub='';
+      if(abs){ cls='sh-B'; label='AUS'; sub=abs.type.slice(0,3); }
+      else if(ap){ cls='sh-P'; label='P'; sub='AUT'; }
+      else if(pend){ cls='sh-'+sh+' sh-PEND'; label=sh; sub='PEND'; }
+      else { cls='sh-'+sh; label=sh; if(sh==='N'){ const phase = releaseByUserDate.get(`${dateStr}|${u.id}`); if(phase===1) sub=`L${cfg.firstReleaseTime}`; else if(phase===2) sub=`L${cfg.secondReleaseTime}`; } }
+      const isToday = dateStr===todayStr() ? ' today' : '';
+      body += `<td class="${cls}${isToday}" data-date="${dateStr}" data-user="${u.id}">${label}${sub?`<span class="sub">${esc(sub)}</span>`:''}</td>`;
+    }
+    body += `</tr>`;
+  }
+  return `<div class="cal-scroll"><table class="cal"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+}
+
+function bindCalendar(root){ $$('.cal td', root).forEach(td=>{ td.addEventListener('click', ()=>{ showDayDetail(td.dataset.date, td.dataset.user); }); }); }
+
+function showDayDetail(dateStr, userId){
+  const u = DB.users.find(x=>x.id===userId);
+  const sh = getShiftForDate(dateStr, DB.config);
+  const abs = getAbsenceForUserOnDate(userId, dateStr, DB);
+  const req = DB.requests.find(r=>r.userId===userId && r.date===dateStr && (r.status==='pendiente'||r.status==='autorizado'));
+  const cfg = DB.config;
+  modal(`<h3>${esc(u.name)} — ${dateStr}</h3><p><strong>Turno:</strong> ${shiftLabel(sh)}</p>${abs?`<p><strong>Ausencia:</strong> ${esc(abs.type)}</p>`:''}${req?`<p><strong>Solicitud:</strong> ${req.status} (${esc(req.type)})</p>`:''}<div class="actions"><button class="secondary" id="modalCloseBtn">Cerrar</button></div>`);
+  $('#modalCloseBtn').addEventListener('click', closeModal);
+}
+
+function renderCalendario(root){
+  const [y,m] = currentMonth.split('-').map(Number);
+  root.innerHTML = `<div class="panel"><div class="row tight" style="align-items:center;gap:8px;margin-bottom:12px"><button class="secondary" id="prevMonth">←</button><div style="min-width:160px;text-align:center;font-weight:700">${MONTHS[m-1]} ${y}</div><button class="secondary" id="nextMonth">→</button><div class="spacer"></div><button class="secondary" id="printBtn">🖨️ Imprimir</button><button class="secondary" id="csvBtn">⬇️ CSV</button></div>${calendarHTML(currentMonth)}</div>`;
+  bindCalendar(root);
+  $('#prevMonth').addEventListener('click', ()=>{ currentMonth = shiftMonth(currentMonth,-1); renderCalendario(root); });
+  $('#nextMonth').addEventListener('click', ()=>{ currentMonth = shiftMonth(currentMonth,1); renderCalendario(root); });
+  $('#printBtn').addEventListener('click', ()=> window.print());
+  $('#csvBtn').addEventListener('click', exportCSV);
+}
+function shiftMonth(ms, delta){ let [y,m] = ms.split('-').map(Number); m += delta; if(m<1){ m=12; y--; } if(m>12){ m=1; y++; } return `${y}-${String(m).padStart(2,'0')}`; }
+
+function renderSolicitar(root){
+  const u = currentUser, isAdmin = !!u.isAdmin;
+  const activeUsers = DB.users.filter(x => x.active !== false);
+  root.innerHTML = `<div class="panel" style="max-width:600px"><h3>${isAdmin ? 'Registrar permiso' : 'Nueva solicitud'}</h3><form id="reqForm">${isAdmin ? `<div class="row"><div><label>Componente</label><select name="userId"><option value="${u.id}" selected>${esc(u.name)} (yo)</option>${activeUsers.filter(x => x.id !== u.id).map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></div></div>` : ''}<div class="row" style="margin-top:10px"><div><label>Fecha</label><input type="date" name="date" min="${todayStr()}" required value="${addDays(todayStr(),1)}"></div><div><label>Tipo</label><select name="type"><option>Libranza</option><option>Permiso</option><option>Asuntos propios</option></select></div></div><div style="margin-top:10px"><label>Comentario</label><textarea name="comment" rows="3"></textarea></div><div class="err small" id="reqErr" style="color:var(--danger);min-height:18px;margin-top:8px"></div><div class="actions"><button type="submit">${isAdmin ? 'Registrar' : 'Enviar'}</button></div></form></div>`;
+  $('#reqForm').addEventListener('submit', async e=>{
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const targetUserId = isAdmin ? String(fd.get('userId') || u.id) : u.id;
+    const date = String(fd.get('date')), type = String(fd.get('type')), comment = String(fd.get('comment') || '');
+    const err = $('#reqErr'); err.textContent = '';
+    const v = validatePermission(targetUserId, date, DB, null);
+    if(!v.ok){ err.textContent = v.msg; return; }
+    const req = { id: uid(), userId: targetUserId, date, type, comment, status: isAdmin ? 'autorizado' : 'pendiente', requestedAt: new Date().toISOString(), requestedBy: u.id, decidedBy: isAdmin ? u.id : null, decidedAt: isAdmin ? new Date().toISOString() : null };
+    DB.requests.push(req);
+    log('request.create', `${type} (${date})`, u.id);
+    await saveData();
+    toast(isAdmin ? 'Permiso registrado' : 'Solicitud enviada', 'ok');
+    navigateTo('mis-solicitudes');
+  });
+}
+
+function renderMisSolicitudes(root){
+  const u = currentUser;
+  const mine = DB.requests.filter(r=>r.userId===u.id).sort((a,b)=>a.date<b.date?1:-1);
+  let rows = mine.map(r=>`<tr><td>${r.date}</td><td>${esc(r.type)}</td><td><span class="badge ${r.status==='autorizado'?'ok':r.status==='denegado'?'deny':r.status==='cancelada'?'info':'pend'}">${r.status}</span></td><td class="small muted">${esc(r.comment||'')}</td><td>${r.status==='pendiente'?`<button class="ghost" data-cancel="${r.id}" style="font-size:12px;padding:4px 8px">Cancelar</button>`:''}</td></tr>`).join('') || `<tr><td colspan="5" class="muted" style="text-align:center;padding:20px">Sin solicitudes</td></tr>`;
+  root.innerHTML = `<div class="panel"><h3>Mis solicitudes</h3><table class="data-table"><thead><tr><th>Fecha</th><th>Tipo</th><th>Estado</th><th>Comentario</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  $$('[data-cancel]', root).forEach(b=>b.addEventListener('click', async ()=>{
+    const r = DB.requests.find(x=>x.id===b.dataset.cancel);
+    if(!r || !confirm('¿Cancelar?')) return;
+    r.status = 'cancelada'; r.decidedAt = new Date().toISOString(); r.decidedBy = currentUser.id;
+    log('request.cancel', `Cancelada ${r.date}`, currentUser.id);
+    await saveData(); toast('Cancelada','ok'); renderMisSolicitudes(root);
+  }));
+}
+
+function renderProximasNoches(root){
+  const cfg = DB.config;
+  const today = todayStr();
+  const endFc = addDays(today, 60);
+  const sim = simulateNights(cfg.cycleStart > today ? today : cfg.cycleStart, endFc, DB, getRecordedOverridesMap(DB));
+  const future = sim.filter(n=>n.date >= today).slice(0,15);
+  const rows = future.map(n=>{
+    const pendingIds = new Set((n.pendingAbsences||[]).map(u=>u.id));
+    const absent = n.absent.map(u=>`${esc(u.name.split(' ')[0])}${pendingIds.has(u.id)?' (pendiente)':''}`).join(', ')||'—';
+    return `<tr><td><strong>${n.date}</strong><br><span class="small muted">${DOW[parseDate(n.date).getDay()]}</span></td><td>${n.phase1?esc(n.phase1.name):'—'}</td><td>${n.phase2.map(u=>esc(u.name)).join(', ')||'—'}</td><td>${n.working.map(u=>esc(u.name.split(' ')[0])).join(', ')||'—'}</td><td class="small muted">${absent}</td><td>${n.staffingShortage ? `<span class="badge deny">FALTAN ${n.staffingShortage}</span>` : `<span class="badge ok">OK</span>`}</td></tr>`;
+  }).join('') || `<tr><td colspan="6" class="muted" style="text-align:center;padding:20px">Sin noches próximas</td></tr>`;
+  root.innerHTML = `<div class="panel"><h3>Próximas libranzas nocturnas</h3><table class="data-table"><thead><tr><th>Fecha</th><th>Salida 1ª</th><th>Salidas 2ª</th><th>Permanecen</th><th>Ausentes</th><th>Cobertura</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+function renderHistorial(root){
+  const entries = DB.history.slice(0,300);
+  const rows = entries.map(h=>`<tr><td class="small">${new Date(h.ts).toLocaleString('es-ES')}</td><td>${esc(h.username||'—')}</td><td>${esc(h.action)}</td><td class="small muted">${esc(h.detail)}</td></tr>`).join('') || `<tr><td colspan="4" class="muted" style="text-align:center;padding:20px">Sin registros</td></tr>`;
+  root.innerHTML = `<div class="panel"><h3>Historial</h3><table class="data-table"><thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Detalle</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+function renderAdmin(root){
+  const tabs = ['personal','cuadrante','solicitudes','ausencias','estadisticas','datos'];
+  root.innerHTML = `<div class="tabs">${tabs.map(t=>`<button data-tab="${t}" class="${currentTab===t?'active':''}">${cap(t)}</button>`).join('')}</div><div id="adminBody"></div>`;
+  $$('.tabs button', root).forEach(b=>b.addEventListener('click', ()=>{ currentTab = b.dataset.tab; renderAdmin(root); }));
+  if(!currentTab) currentTab='personal';
+  const body = $('#adminBody');
+  if(currentTab==='personal') adminPersonal(body);
+  else if(currentTab==='cuadrante') adminCuadrante(body);
+  else if(currentTab==='solicitudes') adminSolicitudes(body);
+  else if(currentTab==='ausencias') adminAusencias(body);
+  else if(currentTab==='estadisticas') adminEstadisticas(body);
+  else if(currentTab==='datos') adminDatos(body);
+}
+
+function adminPersonal(body){
+  const rows = DB.users.map(u=>`<tr><td><input data-uid="${u.id}" data-field="name" value="${esc(u.name)}"></td><td><input data-uid="${u.id}" data-field="username" value="${esc(u.username)}"></td><td><select data-uid="${u.id}" data-field="category">${['Subinspector','Oficial de Policía','Policía'].map(c=>`<option ${c===u.category?'selected':''}>${c}</option>`).join('')}</select></td><td style="text-align:center"><input type="checkbox" data-uid="${u.id}" data-field="isAdmin" ${u.isAdmin?'checked':''} style="width:auto"></td><td style="text-align:center"><input type="checkbox" data-uid="${u.id}" data-field="active" ${u.active!==false?'checked':''} style="width:auto"></td></tr>`).join('');
+  body.innerHTML = `<div class="panel"><h3>Personal</h3><table class="data-table"><thead><tr><th>Nombre</th><th>Usuario</th><th>Categoría</th><th>Admin</th><th>Activo</th></tr></thead><tbody>${rows}</tbody></table><div class="actions"><button id="savePersonalBtn">Guardar</button></div></div>`;
+  $('#savePersonalBtn').addEventListener('click', async ()=>{
+    const draft = DB.users.map(u=>{ const nameEl = document.querySelector(`[data-uid="${u.id}"][data-field="name"]`); const userEl = document.querySelector(`[data-uid="${u.id}"][data-field="username"]`); const catEl = document.querySelector(`[data-uid="${u.id}"][data-field="category"]`); const admEl = document.querySelector(`[data-uid="${u.id}"][data-field="isAdmin"]`); const actEl = document.querySelector(`[data-uid="${u.id}"][data-field="active"]`); return {...u, name:nameEl.value.trim(), username:userEl.value.trim(), category:catEl.value, isAdmin:admEl.checked, active:actEl.checked}; });
+    if(draft.some(u=>!u.name||!u.username)){ toast('Nombre y usuario obligatorios','err'); return; }
+    const admins=draft.filter(u=>u.isAdmin&&u.active!==false);
+    if(admins.length!==2){ toast('Debe haber 2 administradores activos','err'); return; }
+    DB.users=draft; syncNightRotationLists(DB);
+    log('users.update','Actualización de personal');
+    await saveData(); toast('Actualizado','ok'); renderAdmin($('#viewRoot'));
+  });
+}
+
+function adminCuadrante(body){
+  const c = DB.config;
+  body.innerHTML = `<div class="panel"><h3>Configuración</h3><div class="row"><div><label>Inicio ciclo</label><input type="date" id="cfgStart" value="${c.cycleStart}"></div><div><label>Días M</label><input type="number" id="cfgM" value="${c.morningDays}" min="0" max="30"></div><div><label>Días T</label><input type="number" id="cfgT" value="${c.afternoonDays}" min="0" max="30"></div><div><label>Días N</label><input type="number" id="cfgN" value="${c.nightDays}" min="0" max="30"></div><div><label>Días L</label><input type="number" id="cfgL" value="${c.restDays}" min="0" max="30"></div></div><div class="row" style="margin-top:12px"><div><label>Salida 1ª</label><select id="cfgR1"><option value="00:00" ${c.firstReleaseTime==='00:00'?'selected':''}>00:00</option><option value="01:00" ${c.firstReleaseTime==='01:00'?'selected':''}>01:00</option></select></div><div><label>Salida 2ª</label><select id="cfgR2"><option value="03:30" ${c.secondReleaseTime==='03:30'?'selected':''}>03:30</option><option value="04:30" ${c.secondReleaseTime==='04:30'?'selected':''}>04:30</option></select></div></div><div style="margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#f8fafc"><label style="display:flex;align-items:center;gap:9px;text-transform:none;color:var(--ink);font-size:13px"><input type="checkbox" id="cfgIncludeSub" style="width:auto" ${c.includeSubinspectorInNightReleases===true?'checked':''}> Incluir Subinspector en libranzas nocturnas</label></div><div class="actions"><button id="saveCfgBtn">Guardar</button></div></div>`;
+  $('#saveCfgBtn').addEventListener('click', async ()=>{
+    const n = id => parseInt($(id).value) || 0;
+    Object.assign(DB.config, { cycleStart:$('#cfgStart').value, morningDays:n('#cfgM'), afternoonDays:n('#cfgT'), nightDays:n('#cfgN'), restDays:n('#cfgL'), firstReleaseTime:$('#cfgR1').value, secondReleaseTime:$('#cfgR2').value, includeSubinspectorInNightReleases:$('#cfgIncludeSub').checked });
+    syncNightRotationLists(DB);
+    log('config.update','Configuración actualizada');
+    await saveData(); toast('Guardado','ok'); renderAdmin($('#viewRoot'));
+  });
+}
+
+function adminSolicitudes(body){
+  const pending = DB.requests.filter(r=>r.status==='pendiente');
+  const rows = pending.map(r=>{ const u = DB.users.find(x=>x.id===r.userId); return `<tr><td>${esc(u?.name||'?')}</td><td>${r.date}</td><td>${esc(r.type)}</td><td class="small muted">${esc(r.comment||'')}</td><td style="white-space:nowrap"><button data-approve="${r.id}" style="font-size:12px;padding:4px 10px">Autorizar</button> <button class="danger" data-deny="${r.id}" style="font-size:12px;padding:4px 10px">Denegar</button></td></tr>`; }).join('') || `<tr><td colspan="5" class="muted" style="text-align:center;padding:20px">Sin pendientes</td></tr>`;
+  body.innerHTML = `<div class="panel"><h3>Solicitudes pendientes</h3><table class="data-table"><thead><tr><th>Componente</th><th>Fecha</th><th>Tipo</th><th>Comentario</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  $$('[data-approve]', body).forEach(b=>b.addEventListener('click', async ()=>{ const r = DB.requests.find(x=>x.id===b.dataset.approve); if(!r) return; const v = validatePermission(r.userId, r.date, DB, r.id); if(!v.ok){ toast(v.msg,'err'); return; } r.status='autorizado'; r.decidedBy=currentUser.id; r.decidedAt=new Date().toISOString(); log('request.approve',`Autorizado ${r.date}`,r.userId); await saveData(); toast('Autorizado','ok'); renderAdmin($('#viewRoot')); }));
+  $$('[data-deny]', body).forEach(b=>b.addEventListener('click', async ()=>{ const r = DB.requests.find(x=>x.id===b.dataset.deny); if(!r) return; r.status='denegado'; r.decidedBy=currentUser.id; r.decidedAt=new Date().toISOString(); log('request.deny',`Denegado ${r.date}`,r.userId); await saveData(); toast('Denegado','ok'); renderAdmin($('#viewRoot')); }));
+}
+
+function adminAusencias(body){
+  const rows = DB.absences.sort((a,b)=>a.startDate<b.startDate?1:-1).slice(0,50).map(a=>{ const u = DB.users.find(x=>x.id===a.userId); return `<tr><td>${esc(u?.name||'?')}</td><td>${a.startDate}${a.startDate!==a.endDate?' → '+a.endDate:''}</td><td>${esc(a.type)}</td><td>${a.countsAsRest?'<span class="badge ok">Sí</span>':'<span class="badge deny">No</span>'}</td><td><button class="ghost" data-delabs="${a.id}" style="font-size:12px;padding:4px 8px">Borrar</button></td></tr>`; }).join('') || `<tr><td colspan="5" class="muted" style="text-align:center;padding:20px">Sin ausencias</td></tr>`;
+  body.innerHTML = `<div class="panel"><h3>Registrar ausencia</h3><form id="absForm"><div class="row"><div><label>Componente</label><select name="userId">${DB.users.filter(u=>u.active!==false).map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select></div><div><label>Tipo</label><select name="type">${ABSENCE_TYPES.map(t=>`<option>${t}</option>`).join('')}</select></div></div><div class="row" style="margin-top:8px"><div><label>Desde</label><input type="date" name="startDate" required value="${todayStr()}"></div><div><label>Hasta</label><input type="date" name="endDate" required value="${todayStr()}"></div><div><label>Computa</label><select name="countsAsRest"><option value="yes">Sí</option><option value="no">No</option></select></div></div><div class="actions"><button type="submit">Registrar</button></div></form></div><div class="panel"><h3>Ausencias</h3><table class="data-table"><thead><tr><th>Componente</th><th>Fechas</th><th>Tipo</th><th>Computa</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  $('#absForm').addEventListener('submit', async e=>{ e.preventDefault(); const fd = new FormData(e.target); const a = { id: uid(), userId: fd.get('userId'), type: fd.get('type'), startDate: fd.get('startDate'), endDate: fd.get('endDate'), countsAsRest: fd.get('countsAsRest') === 'yes', createdAt: new Date().toISOString() }; if(a.endDate < a.startDate){ toast('Rango inválido','err'); return; } DB.absences.push(a); log('absence.create',`${a.type} ${a.startDate}→${a.endDate}`,a.userId); await saveData(); toast('Registrada','ok'); renderAdmin($('#viewRoot')); });
+  $$('[data-delabs]', body).forEach(b=>b.addEventListener('click', async ()=>{ if(!confirm('¿Borrar?')) return; DB.absences = DB.absences.filter(a=>a.id!==b.dataset.delabs); log('absence.delete','Ausencia eliminada'); await saveData(); renderAdmin($('#viewRoot')); }));
+}
+
+function adminEstadisticas(body){
+  const users = DB.users.filter(u=>u.active!==false);
+  const statsEnd = todayStr();
+  const statsStart = DB.config.cycleStart && DB.config.cycleStart < statsEnd ? DB.config.cycleStart : statsEnd;
+  const simulated = simulateNights(statsStart, statsEnd, DB, getRecordedOverridesMap(DB));
+  const stats = users.map(u=>{ const rA = simulated.filter(n=>n.phase1?.id===u.id).length; const rB = simulated.reduce((sum,n)=>sum+(n.phase2||[]).filter(x=>x.id===u.id).length,0); return { u, rA, rB, total: rA+rB }; });
+  const maxTotal = Math.max(1, ...stats.map(s=>s.total));
+  const rows = stats.map(s=>`<tr><td>${esc(s.u.name)}</td><td style="text-align:center">${s.rA}</td><td style="text-align:center">${s.rB}</td><td><div style="background:#e2e8f0;height:8px;border-radius:4px"><div style="background:var(--brand2);height:100%;width:${(s.total/maxTotal*100)}%"></div></div></td></tr>`).join('');
+  body.innerHTML = `<div class="panel"><h3>Estadísticas</h3><table class="data-table"><thead><tr><th>Componente</th><th>Salidas 1ª</th><th>Salidas 2ª</th><th>Distribución</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+function adminDatos(body){
+  body.innerHTML = `<div class="panel"><h3>Datos</h3><p class="small muted">Almacenamiento: <strong>Supabase</strong></p><div class="actions"><button id="expBtn">⬇️ Exportar JSON</button><button class="secondary" id="impBtn">⬆️ Importar JSON</button></div></div>`;
+  $('#expBtn').addEventListener('click', exportBackup);
+  $('#impBtn').addEventListener('click', ()=>importJSONFlow(false));
+}
+
+function downloadFile(name, content, mime='application/json'){ const blob = new Blob([content], {type:mime}); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 1000); }
+function exportBackup(){ if(!DB) return; downloadFile(`cuadrante_backup_${todayStr()}.json`, JSON.stringify(DB,null,2)); toast('Copia exportada','ok'); }
+function exportCSV(){
+  const [y,m] = currentMonth.split('-').map(Number);
+  const daysInMonth = new Date(y,m,0).getDate();
+  const users = DB.users.filter(u=>u.active!==false);
+  let csv = 'Componente,Categoría';
+  for(let d=1; d<=daysInMonth; d++){ csv += `,${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
+  csv += '\n';
+  users.forEach(u=>{ csv += `"${u.name}","${u.category}"`; for(let d=1; d<=daysInMonth; d++){ const ds = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`; csv += `,${getShiftForDate(ds, DB.config)}`; } csv += '\n'; });
+  downloadFile(`cuadrante_${currentMonth}.csv`, csv, 'text/csv;charset=utf-8');
+  toast('CSV exportado','ok');
+}
+function importJSONFlow(fromLogin){
+  const input = document.createElement('input'); input.type = 'file'; input.accept = '.json,application/json';
+  input.onchange = async ()=>{ const f = input.files[0]; if(!f) return; try{ const text = await f.text(); const data = JSON.parse(text); if(!data || !Array.isArray(data.users) || !data.config) throw new Error('Archivo no válido'); if(!confirm('¿Reemplazar todos los datos?')) return; DB = normalize(data); log('data.import','Importación JSON'); await saveData(); toast('Importado','ok'); if(fromLogin) renderApp(); else renderAdmin($('#viewRoot')); }catch(e){ toast('Error: '+e.message,'err'); } };
+  input.click();
+}
+
+function resetInactivityTimer(){ if(inactivityTimer) clearTimeout(inactivityTimer); if(!DB || !currentUser) return; const minutes = Number(DB.config?.inactivityMinutes) || 30; const ms = Math.max(5, Math.min(240, minutes)) * 60000; inactivityTimer = setTimeout(async ()=>{ if(!currentUser) return; log('session.lock','Bloqueo por inactividad'); currentUser = null; if(inactivityTimer){ clearTimeout(inactivityTimer); inactivityTimer=null; } await saveData(); toast('Sesión bloqueada',''); renderApp(); }, ms); }
+function startInactivityTimer(){ if(!inactivityHandlersInstalled){ const reset = ()=>resetInactivityTimer(); ['click','keydown','pointerdown','touchstart'].forEach(ev=>document.addEventListener(ev, reset, {passive:true})); inactivityHandlersInstalled = true; } resetInactivityTimer(); }
+
+function setupScreenHTML(){
+  return `<div class="setup-wrap"><div class="card"><h1>Configuración inicial</h1><p class="sub">7 componentes, 2 administradores</p><form id="setupForm"><table class="data-table setup-users"><thead><tr><th>#</th><th>Nombre</th><th>Usuario</th><th>Contraseña</th><th>Categoría</th><th>Admin</th></tr></thead><tbody>${[0,1,2,3,4,5,6].map(i=>`<tr><td>${i+1}</td><td><input name="name${i}" required></td><td><input name="user${i}" required value="policia${i+1}"></td><td><input name="pass${i}" type="password" required minlength="4"></td><td><select name="cat${i}"><option ${i===0?'selected':''}>${i===0?'Subinspector':'Policía'}</option><option ${i===1?'selected':''}>${i===1?'Oficial de Policía':'Policía'}</option><option ${i>1?'selected':''}>Policía</option></select></td><td style="text-align:center"><input type="checkbox" name="admin${i}" ${i<2?'checked':''} style="width:auto"></td></tr>`).join('')}</tbody></table><div class="row" style="margin-top:16px"><div><label>Inicio ciclo</label><input type="date" name="cycleStart" required value="${todayStr()}"></div><div><label>Días M</label><input type="number" name="dM" value="2" min="0" max="30"></div><div><label>Días T</label><input type="number" name="dT" value="2" min="0" max="30"></div><div><label>Días N</label><input type="number" name="dN" value="2" min="0" max="30"></div><div><label>Días L</label><input type="number" name="dL" value="4" min="0" max="30"></div></div><div class="err" id="setupErr" style="color:var(--danger);min-height:18px;margin-top:10px"></div><div class="actions"><button type="submit" style="width:100%">Crear cuadrante</button></div></form></div></div>`;
+}
+
+function bindSetup(){
+  const form = $('#setupForm'); if(!form) return;
+  form.addEventListener('submit', async e=>{
+    e.preventDefault();
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const errEl = $('#setupErr');
+    if(submitBtn?.disabled) return;
+    const fd = new FormData(form);
+    const users = [];
+    let adminCount = 0;
+    if(errEl) errEl.textContent = '';
+    if(submitBtn){ submitBtn.disabled = true; submitBtn.textContent = 'Preparando…'; }
+    try{
+      for(let i=0;i<7;i++){
+        const name = String(fd.get('name'+i)||'').trim();
+        const username = String(fd.get('user'+i)||'').trim();
+        const password = String(fd.get('pass'+i)||'');
+        const category = String(fd.get('cat'+i)||'');
+        const isAdmin = fd.get('admin'+i) === 'on';
+        if(!name || !username || password.length<4) throw new Error('Completa todos los campos (contraseña mín. 4 caracteres).');
+        if(users.some(u=>u.username.toLowerCase()===username.toLowerCase())) throw new Error('Usuario duplicado: '+username);
+        if(isAdmin) adminCount++;
+        users.push({ id:uid(), name, username, category, isAdmin, active:true, _password:password });
+      }
+      if(adminCount !== 2) throw new Error('Debes seleccionar exactamente 2 administradores.');
+      for(let i=0;i<users.length;i++){
+        if(errEl) errEl.textContent = `Protegiendo contraseña ${i+1} de 7…`;
+        await new Promise(r=>setTimeout(r, 0));
+        const {hash, salt} = await hashPassword(users[i]._password, null);
+        users[i].passwordHash = hash; users[i].salt = salt; delete users[i]._password;
+      }
+      DB = defaultDB();
+      DB.users = users;
+      DB.config.cycleStart = String(fd.get('cycleStart'));
+      DB.config.morningDays = Number(fd.get('dM'));
+      DB.config.afternoonDays = Number(fd.get('dT'));
+      DB.config.nightDays = Number(fd.get('dN'));
+      DB.config.restDays = Number(fd.get('dL'));
+      DB.rotation.listA = users.map(u=>u.id);
+      DB.rotation.listB = users.map(u=>u.id);
+      syncNightRotationLists(DB);
+      log('setup.init','Configuración inicial creada');
+      await saveData();
+      toast('Cuadrante creado','ok');
+      currentView = 'dashboard';
+      renderApp();
+    }catch(err){
+      if(errEl) errEl.textContent = err?.message || 'Error';
+      toast(err?.message || 'Error','err',6000);
+      if(submitBtn){ submitBtn.disabled = false; submitBtn.textContent = 'Crear cuadrante'; }
+    }
+  });
+}
+
+async function boot(){
+  const app = $('#app');
+  try {
+    const data = await CloudDB.fetch();
+    if(data && data.users && data.users.length > 0){
+      DB = normalize(data);
+      lastPersistedDB = JSON.stringify(DB);
+    } else {
+      DB = defaultDB();
+    }
+  } catch(e) {
+    console.error('Error de conexión:', e);
+    app.innerHTML = `<div class="center-screen"><div class="card" style="max-width:600px"><h1>Error de conexión</h1><p>No se pudo cargar la base de datos.</p><pre style="white-space:pre-wrap;background:#f8fafc;padding:12px;border-radius:8px;font-size:12px">${esc(e.message)}</pre><div class="actions"><button id="retryBtn">Reintentar</button></div></div></div>`;
+    $('#retryBtn')?.addEventListener('click', ()=>boot());
+    return;
+  }
+  if(!DB.users || DB.users.length===0){ app.innerHTML = setupScreenHTML(); bindSetup(); return; }
+  renderApp();
+}
+
+function normalize(data){
+  const defaults = defaultConfig();
+  data.config = Object.assign({}, defaults, data.config||{});
+  data.config.includeSubinspectorInNightReleases = data.config.includeSubinspectorInNightReleases === true;
+  data.config.minWorkingNight = MIN_WORKING_NIGHT;
+  data.config.shiftTimes = Object.assign({}, defaults.shiftTimes, data.config.shiftTimes||{});
+  data.users = Array.isArray(data.users) ? data.users : [];
+  data.requests = Array.isArray(data.requests) ? data.requests : [];
+  data.absences = Array.isArray(data.absences) ? data.absences : [];
+  data.nightReleases = Array.isArray(data.nightReleases) ? data.nightReleases : [];
+  data.history = Array.isArray(data.history) ? data.history : [];
+  data.rotation = data.rotation || {listA:[],listB:[]};
+  if(!Array.isArray(data.rotation.listA) || !data.rotation.listA.length) data.rotation.listA = data.users.map(u=>u.id);
+  if(!Array.isArray(data.rotation.listB) || !data.rotation.listB.length) data.rotation.listB = data.users.map(u=>u.id);
+  syncNightRotationLists(data);
+  return data;
+}
+
+window.addEventListener('unhandledrejection', event=>{ console.error('Error asíncrono:', event.reason); toast('Error: '+(event.reason?.message || String(event.reason)),'err',7000); });
+
+boot().catch(err=>{ console.error('Error de inicio:', err); const app = $('#app'); if(app) app.innerHTML = `<div class="center-screen"><div class="card" style="max-width:650px"><h1>Error al iniciar</h1><p>${esc(err?.message || String(err))}</p></div></div>`; });
+</script>
+</body>
+</html>
