@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Cuadrante Policía Nacional</title>
 <style>
 :root{
@@ -12,7 +12,11 @@
   --L:#bbf7d0;--Lt:#14532d;--P:#e9d5ff;--Pt:#5b21b6;--B:#fecaca;--Bt:#7f1d1d;
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);font-size:14px}
+html,body{
+  margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color:var(--ink);background:var(--bg);font-size:14px;
+  overscroll-behavior:none;overscroll-behavior-y:none;
+}
 button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:8px 14px;background:var(--brand2);color:#fff;transition:.15s}
 button:hover{filter:brightness(1.07)}
 button.secondary{background:#e2e8f0;color:var(--ink)}
@@ -42,7 +46,7 @@ table{border-collapse:collapse;width:100%}
 .login-card .err{color:var(--danger);font-size:12px;min-height:16px;margin-top:6px}
 
 #mainApp{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
-#sidebar{background:var(--brand);color:#fff;padding:16px 12px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow-y:auto}
+#sidebar{background:var(--brand);color:#fff;padding:16px 12px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow-y:auto;z-index:50}
 #sidebar .brand{font-weight:800;font-size:15px;padding:8px 10px 16px;letter-spacing:.02em;border-bottom:1px solid rgba(255,255,255,.15);margin-bottom:8px}
 #sidebar .brand small{display:block;font-weight:500;opacity:.7;font-size:11px;margin-top:2px}
 #sidebar a{color:#cbd5e1;text-decoration:none;padding:9px 10px;border-radius:8px;font-size:13px;display:flex;align-items:center;gap:8px;transition:.15s}
@@ -59,7 +63,7 @@ main{padding:20px 24px;min-width:0}
 .kpi .l{font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:600;letter-spacing:.03em}
 .kpi .v{font-size:20px;font-weight:700;margin-top:4px}
 
-.cal-scroll{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff;max-height:calc(100vh - 260px)}
+.cal-scroll{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff;max-height:calc(100vh - 260px);touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
 .cal{border-collapse:separate;border-spacing:0;font-size:12px;min-width:max-content}
 .cal th,.cal td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;text-align:center;vertical-align:middle}
 .cal thead th{position:sticky;top:0;background:#f8fafc;z-index:2;font-weight:600;padding:6px 4px;font-size:11px;color:var(--muted);min-width:38px}
@@ -115,6 +119,55 @@ main{padding:20px 24px;min-width:0}
 #netLoading{position:fixed;inset:0;background:rgba(15,23,42,.35);z-index:200;display:none;align-items:center;justify-content:center}
 #netLoading.show{display:flex}
 #netLoading .box{background:#fff;padding:20px 28px;border-radius:12px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.2)}
+
+.menu-toggle{
+  display:none;background:var(--brand);color:#fff;padding:8px 12px;
+  font-size:18px;line-height:1;border-radius:8px;
+}
+.actions-inline{display:inline-flex;gap:4px;flex-wrap:nowrap}
+.actions-inline button{font-size:12px;padding:4px 8px;white-space:nowrap}
+
+@media (max-width: 768px){
+  #mainApp{grid-template-columns:1fr}
+  #sidebar{
+    position:fixed;left:-240px;top:0;width:230px;height:100vh;
+    transition:left .25s ease;z-index:60;box-shadow:2px 0 12px rgba(0,0,0,.15);
+  }
+  #sidebar.open{left:0}
+  #sidebar .brand{display:flex;justify-content:space-between;align-items:center}
+  #sidebar .brand .close-sidebar{
+    display:none;background:rgba(255,255,255,.15);color:#fff;
+    padding:4px 10px;font-size:16px;border-radius:6px;
+  }
+  main{padding:12px 14px}
+  .topbar{gap:8px}
+  .topbar h2{font-size:17px}
+  .menu-toggle{display:inline-flex;align-items:center;justify-content:center}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .kpi{padding:10px 12px}
+  .kpi .v{font-size:17px}
+  .cal-scroll{max-height:calc(100vh - 200px);border-radius:10px}
+  .cal tbody th{min-width:86px;padding:6px 6px;font-size:11px}
+  .cal td{min-width:30px;height:30px;font-size:10px}
+  .cal thead th{min-width:30px;font-size:10px;padding:4px 2px}
+  .cal td .sub{font-size:8px}
+  .panel{padding:12px}
+  .data-table{font-size:12px}
+  .data-table th,.data-table td{padding:6px 8px}
+  .row{gap:8px}
+  .row > *{flex:1 1 100%;min-width:0}
+  .row.tight > *{flex:0 0 auto}
+  .modal{padding:16px;max-height:85vh}
+  .setup-wrap{padding:0 10px}
+  .setup-users{display:block;overflow-x:auto}
+  #toast{bottom:12px;right:12px;left:12px}
+  .toast{font-size:12px;padding:8px 12px}
+  .actions-inline{flex-wrap:wrap}
+  .actions-inline button{font-size:11px;padding:3px 7px}
+}
+@media (max-width: 768px){
+  input, select, textarea{font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -241,6 +294,21 @@ let inactivityHandlersInstalled = false;
 let currentView = 'dashboard';
 let currentMonth = todayStr().slice(0,7);
 let currentTab = '';
+let adminReqFilter = 'pendiente'; // filtro pestaña admin solicitudes: pendiente | autorizado | denegado | cancelada | todas
+
+/* ===== PERSISTENCIA DE SESIÓN ===== */
+const SESSION_KEY = 'cuadrante_currentUser_v1';
+function saveSession(userId){ try{ sessionStorage.setItem(SESSION_KEY, userId); }catch(e){} }
+function clearSession(){ try{ sessionStorage.removeItem(SESSION_KEY); }catch(e){} }
+function restoreSession(){
+  try{
+    const id = sessionStorage.getItem(SESSION_KEY);
+    if(!id || !DB?.users) return false;
+    const u = DB.users.find(x=>x.id===id);
+    if(u && u.active !== false){ currentUser = u; return true; }
+  }catch(e){}
+  return false;
+}
 
 async function saveData(){
   if(!DB) throw new Error('No hay datos cargados.');
@@ -467,7 +535,13 @@ function renderApp(){
   const app = $('#app');
   try{
     if(!DB){ app.innerHTML = bootScreenHTML(); return; }
-    if(!currentUser){ app.innerHTML = loginScreenHTML(); bindLogin(); return; }
+    if(!currentUser){
+      if(restoreSession()){
+        // sesión restaurada
+      } else {
+        app.innerHTML = loginScreenHTML(); bindLogin(); return;
+      }
+    }
     app.innerHTML = shellHTML();
     bindShell();
     navigateTo(currentView);
@@ -499,6 +573,7 @@ function bindLogin(){
       const ok = await verifyPassword(String(fd.get('password')), u.passwordHash, u.salt);
       if(!ok){ err.textContent='Contraseña incorrecta'; return; }
       currentUser = u;
+      saveSession(u.id);
       log('login', `Inicio de sesión de ${u.username}`, u.id);
       await saveData();
       renderApp();
@@ -509,13 +584,37 @@ function bindLogin(){
 function shellHTML(){
   const u = currentUser;
   const admin = u.isAdmin;
-  return `<div id="mainApp"><aside id="sidebar"><div class="brand">Cuadrante PN<small>7 componentes</small></div><a href="#" data-view="dashboard">📊 Panel</a><a href="#" data-view="calendario">🗓️ Cuadrante</a><a href="#" data-view="solicitar">✉️ Solicitar libranza</a><a href="#" data-view="mis-solicitudes">📋 Mis solicitudes</a><a href="#" data-view="proximas-noches">🌙 Próximas noches</a><a href="#" data-view="historial">📜 Historial</a>${admin ? `<a href="#" data-view="admin">⚙️ Administración</a>` : ''}<div class="user-box"><strong>${esc(u.name)}</strong><span class="muted">${esc(u.category)}${admin?' · Admin':''}</span><button class="logout" id="logoutBtn">Cerrar sesión</button></div></aside><main><div class="topbar"><h2 id="viewTitle">Panel</h2><div class="spacer"></div><button class="ghost" id="backupBtn">💾 Backup</button></div><div id="viewRoot"></div></main></div>`;
+  return `<div id="mainApp"><aside id="sidebar"><div class="brand">Cuadrante PN<small>7 componentes</small><button class="close-sidebar" id="closeSidebarBtn">✕</button></div><a href="#" data-view="dashboard">📊 Panel</a><a href="#" data-view="calendario">🗓️ Cuadrante</a><a href="#" data-view="solicitar">✉️ Solicitar libranza</a><a href="#" data-view="mis-solicitudes">📋 Mis solicitudes</a><a href="#" data-view="proximas-noches">🌙 Próximas noches</a><a href="#" data-view="historial">📜 Historial</a>${admin ? `<a href="#" data-view="admin">⚙️ Administración</a>` : ''}<div class="user-box"><strong>${esc(u.name)}</strong><span class="muted">${esc(u.category)}${admin?' · Admin':''}</span><button class="logout" id="logoutBtn">Cerrar sesión</button></div></aside><main><div class="topbar"><button class="menu-toggle" id="menuToggleBtn">☰</button><h2 id="viewTitle">Panel</h2><div class="spacer"></div><button class="ghost" id="backupBtn">💾 Backup</button></div><div id="viewRoot"></div></main></div>`;
 }
 
 function bindShell(){
-  $$('#sidebar a').forEach(a=>{ a.addEventListener('click', e=>{ e.preventDefault(); navigateTo(a.dataset.view); }); });
-  $('#logoutBtn').addEventListener('click', ()=>{ if(currentUser) log('logout', `Cierre de sesión`, currentUser.id); currentUser = null; if(inactivityTimer){ clearTimeout(inactivityTimer); inactivityTimer=null; } saveData(); renderApp(); });
+  $$('#sidebar a').forEach(a=>{ a.addEventListener('click', e=>{ e.preventDefault(); navigateTo(a.dataset.view); closeSidebarOnMobile(); }); });
+  $('#logoutBtn').addEventListener('click', ()=>{
+    if(currentUser) log('logout', `Cierre de sesión`, currentUser.id);
+    currentUser = null; clearSession();
+    if(inactivityTimer){ clearTimeout(inactivityTimer); inactivityTimer=null; }
+    saveData(); renderApp();
+  });
   $('#backupBtn').addEventListener('click', exportBackup);
+  const menuBtn = $('#menuToggleBtn');
+  const closeBtn = $('#closeSidebarBtn');
+  const sidebar = $('#sidebar');
+  if(menuBtn){
+    menuBtn.addEventListener('click', ()=>{ sidebar.classList.toggle('open'); });
+  }
+  if(closeBtn){
+    closeBtn.addEventListener('click', closeSidebarOnMobile);
+  }
+  document.addEventListener('click', (e)=>{
+    if(window.innerWidth <= 768 && sidebar.classList.contains('open')){
+      if(!sidebar.contains(e.target) && e.target !== menuBtn && !menuBtn?.contains(e.target)){
+        closeSidebarOnMobile();
+      }
+    }
+  });
+}
+function closeSidebarOnMobile(){
+  const sidebar = $('#sidebar'); if(sidebar) sidebar.classList.remove('open');
 }
 
 function navigateTo(view){
@@ -592,7 +691,7 @@ function showDayDetail(dateStr, userId){
   const u = DB.users.find(x=>x.id===userId);
   const sh = getShiftForDate(dateStr, DB.config);
   const abs = getAbsenceForUserOnDate(userId, dateStr, DB);
-  const req = DB.requests.find(r=>r.userId===userId && r.date===dateStr && (r.status==='pendiente'||r.status==='autorizado'));
+  const req = DB.requests.find(r=>r.userId===userId && requestCoversDate(r,dateStr) && (r.status==='pendiente'||r.status==='autorizado'));
   modal(`<h3>${esc(u.name)} — ${dateStr}</h3><p><strong>Turno:</strong> ${shiftLabel(sh)}</p>${abs?`<p><strong>Ausencia:</strong> ${esc(abs.type)}</p>`:''}${req?`<p><strong>Solicitud:</strong> ${req.status} (${esc(req.type)})</p>`:''}<div class="actions"><button class="secondary" id="modalCloseBtn">Cerrar</button></div>`);
   $('#modalCloseBtn').addEventListener('click', closeModal);
 }
@@ -629,18 +728,119 @@ function renderSolicitar(root){
   });
 }
 
+/* =========================================================
+   MIS SOLICITUDES — con edición de fecha y borrado
+   ========================================================= */
 function renderMisSolicitudes(root){
   const u = currentUser;
   const mine = DB.requests.filter(r=>r.userId===u.id).sort((a,b)=>a.date<b.date?1:-1);
-  let rows = mine.map(r=>`<tr><td>${r.date}</td><td>${esc(r.type)}</td><td><span class="badge ${r.status==='autorizado'?'ok':r.status==='denegado'?'deny':r.status==='cancelada'?'info':'pend'}">${r.status}</span></td><td class="small muted">${esc(r.comment||'')}</td><td>${r.status==='pendiente'?`<button class="ghost" data-cancel="${r.id}" style="font-size:12px;padding:4px 8px">Cancelar</button>`:''}</td></tr>`).join('') || `<tr><td colspan="5" class="muted" style="text-align:center;padding:20px">Sin solicitudes</td></tr>`;
-  root.innerHTML = `<div class="panel"><h3>Mis solicitudes</h3><table class="data-table"><thead><tr><th>Fecha</th><th>Tipo</th><th>Estado</th><th>Comentario</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  let rows = mine.map(r=>{
+    const editable = r.status==='pendiente';
+    const deleted = r.status==='cancelada';
+    return `<tr>
+      <td>${r.date}</td>
+      <td>${esc(r.type)}</td>
+      <td><span class="badge ${r.status==='autorizado'?'ok':r.status==='denegado'?'deny':r.status==='cancelada'?'info':'pend'}">${r.status}</span></td>
+      <td class="small muted">${esc(r.comment||'')}</td>
+      <td>
+        <div class="actions-inline">
+          ${editable ? `<button class="ghost" data-edit="${r.id}">Editar</button>` : ''}
+          ${editable ? `<button class="ghost" data-cancel="${r.id}">Cancelar</button>` : ''}
+          ${deleted ? `<button class="danger" data-delete="${r.id}">Borrar</button>` : ''}
+        </div>
+      </td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="5" class="muted" style="text-align:center;padding:20px">Sin solicitudes</td></tr>`;
+
+  root.innerHTML = `<div class="panel"><h3>Mis solicitudes</h3>
+    <p class="small muted" style="margin-top:-6px">Las solicitudes pendientes se pueden editar o cancelar. Las canceladas se pueden borrar definitivamente.</p>
+    <table class="data-table"><thead><tr><th>Fecha</th><th>Tipo</th><th>Estado</th><th>Comentario</th><th>Acciones</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+
+  $$('[data-edit]', root).forEach(b=>b.addEventListener('click', ()=>openEditRequestModal(b.dataset.edit, 'user')));
   $$('[data-cancel]', root).forEach(b=>b.addEventListener('click', async ()=>{
     const r = DB.requests.find(x=>x.id===b.dataset.cancel);
-    if(!r || !confirm('¿Cancelar?')) return;
+    if(!r) return;
+    if(!confirm(`¿Cancelar la solicitud del ${r.date}?`)) return;
     r.status = 'cancelada'; r.decidedAt = new Date().toISOString(); r.decidedBy = currentUser.id;
     log('request.cancel', `Cancelada ${r.date}`, currentUser.id);
     await saveData(); toast('Cancelada','ok'); renderMisSolicitudes(root);
   }));
+  $$('[data-delete]', root).forEach(b=>b.addEventListener('click', async ()=>{
+    const r = DB.requests.find(x=>x.id===b.dataset.delete);
+    if(!r) return;
+    if(!confirm(`¿Borrar definitivamente la solicitud del ${r.date}?`)) return;
+    DB.requests = DB.requests.filter(x=>x.id!==r.id);
+    log('request.delete', `Borrada ${r.date} (${r.status})`, currentUser.id);
+    await saveData(); toast('Borrada','ok'); renderMisSolicitudes(root);
+  }));
+}
+
+/* =========================================================
+   MODAL: EDITAR SOLICITUD (fecha, tipo, comentario)
+   scope: 'user' (solo si pendiente) | 'admin' (cualquiera)
+   ========================================================= */
+function openEditRequestModal(reqId, scope){
+  const r = DB.requests.find(x=>x.id===reqId);
+  if(!r) return;
+  if(scope==='user' && r.status!=='pendiente'){ toast('Solo se pueden editar solicitudes pendientes','err'); return; }
+  const u = DB.users.find(x=>x.id===r.userId);
+  const typeOptions = ['Libranza','Permiso','Asuntos propios','Vacaciones','Baja','Formación'];
+  modal(`
+    <h3>✏️ Editar solicitud</h3>
+    <p class="small muted" style="margin-top:0">
+      ${esc(u?.name || '?')} · Estado: <strong>${esc(r.status)}</strong>
+    </p>
+    <div class="row">
+      <div>
+        <label>Fecha</label>
+        <input type="date" id="editReqDate" value="${r.date}">
+      </div>
+      <div>
+        <label>Tipo</label>
+        <select id="editReqType">
+          ${typeOptions.map(t=>`<option ${t===r.type?'selected':''}>${t}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:10px">
+      <label>Comentario</label>
+      <textarea id="editReqComment" rows="3">${esc(r.comment||'')}</textarea>
+    </div>
+    <div class="err small" id="editReqErr" style="color:var(--danger);min-height:18px;margin-top:8px"></div>
+    <div class="actions">
+      <button class="secondary" id="editReqCancel">Cancelar</button>
+      <button id="editReqSave">Guardar cambios</button>
+    </div>
+  `);
+  $('#editReqCancel').addEventListener('click', closeModal);
+  $('#editReqSave').addEventListener('click', async ()=>{
+    const errEl = $('#editReqErr'); errEl.textContent='';
+    const newDate = $('#editReqDate').value;
+    const newType = $('#editReqType').value;
+    const newComment = $('#editReqComment').value;
+    if(!newDate){ errEl.textContent='Indica una fecha válida.'; return; }
+    if(newDate === r.date && newType === r.type && newComment === (r.comment||'')){
+      toast('Sin cambios',''); closeModal(); return;
+    }
+    // Validar solo si cambia la fecha
+    if(newDate !== r.date){
+      const v = validatePermission(r.userId, newDate, DB, r.id);
+      if(!v.ok){ errEl.textContent = v.msg; return; }
+    }
+    const oldDate = r.date;
+    r.date = newDate; r.type = newType; r.comment = newComment;
+    r.editedAt = new Date().toISOString();
+    r.editedBy = currentUser.id;
+    log('request.edit', `${oldDate} → ${newDate} (${r.type})`, r.userId);
+    try{
+      await saveData();
+      toast('Solicitud actualizada','ok');
+      closeModal();
+      if(currentView==='mis-solicitudes') renderMisSolicitudes($('#viewRoot'));
+      else if(currentView==='admin') renderAdmin($('#viewRoot'));
+      else navigateTo(currentView);
+    }catch(e){ errEl.textContent = e?.message || 'Error al guardar'; }
+  });
 }
 
 function renderProximasNoches(root){
@@ -718,66 +918,27 @@ function openChangePasswordModal(userId){
   if(!u) return;
   modal(`
     <h3>🔑 Cambiar contraseña</h3>
-    <p class="small muted" style="margin-top:0">
-      Usuario: <strong>${esc(u.name)}</strong> (<code>${esc(u.username)}</code>)
-    </p>
-    <div class="row">
-      <div>
-        <label>Nueva contraseña</label>
-        <input type="password" id="newPwd" minlength="4" autocomplete="new-password" placeholder="Mínimo 4 caracteres">
-      </div>
-    </div>
-    <div class="row" style="margin-top:10px">
-      <div>
-        <label>Confirmar contraseña</label>
-        <input type="password" id="newPwd2" minlength="4" autocomplete="new-password" placeholder="Repite la contraseña">
-      </div>
-    </div>
-    <div class="row" style="margin-top:10px">
-      <div>
-        <label style="display:flex;align-items:center;gap:8px;text-transform:none;color:var(--ink);font-size:13px">
-          <input type="checkbox" id="showPwd" style="width:auto"> Mostrar contraseñas
-        </label>
-      </div>
-    </div>
+    <p class="small muted" style="margin-top:0">Usuario: <strong>${esc(u.name)}</strong> (<code>${esc(u.username)}</code>)</p>
+    <div class="row"><div><label>Nueva contraseña</label><input type="password" id="newPwd" minlength="4" autocomplete="new-password" placeholder="Mínimo 4 caracteres"></div></div>
+    <div class="row" style="margin-top:10px"><div><label>Confirmar contraseña</label><input type="password" id="newPwd2" minlength="4" autocomplete="new-password" placeholder="Repite la contraseña"></div></div>
+    <div class="row" style="margin-top:10px"><div><label style="display:flex;align-items:center;gap:8px;text-transform:none;color:var(--ink);font-size:13px"><input type="checkbox" id="showPwd" style="width:auto"> Mostrar contraseñas</label></div></div>
     <div class="err small" id="pwdErr" style="color:var(--danger);min-height:18px;margin-top:8px"></div>
-    <div class="actions">
-      <button class="secondary" id="pwdCancel">Cancelar</button>
-      <button id="pwdSave">Guardar contraseña</button>
-    </div>
+    <div class="actions"><button class="secondary" id="pwdCancel">Cancelar</button><button id="pwdSave">Guardar contraseña</button></div>
   `);
-
-  $('#showPwd').addEventListener('change', e=>{
-    const t = e.target.checked ? 'text' : 'password';
-    $('#newPwd').type = t;
-    $('#newPwd2').type = t;
-  });
+  $('#showPwd').addEventListener('change', e=>{ const t = e.target.checked ? 'text' : 'password'; $('#newPwd').type = t; $('#newPwd2').type = t; });
   $('#pwdCancel').addEventListener('click', closeModal);
-
   $('#pwdSave').addEventListener('click', async ()=>{
-    const p1 = $('#newPwd').value;
-    const p2 = $('#newPwd2').value;
-    const errEl = $('#pwdErr');
-    errEl.textContent = '';
-
+    const p1 = $('#newPwd').value, p2 = $('#newPwd2').value, errEl = $('#pwdErr'); errEl.textContent = '';
     if(p1.length < 4){ errEl.textContent = 'La contraseña debe tener al menos 4 caracteres.'; return; }
     if(p1 !== p2){ errEl.textContent = 'Las contraseñas no coinciden.'; return; }
     if(p1 === '1234'){ errEl.textContent = 'Elige una contraseña más segura (no uses 1234).'; return; }
-
-    const btn = $('#pwdSave');
-    btn.disabled = true; btn.textContent = 'Guardando…';
+    const btn = $('#pwdSave'); btn.disabled = true; btn.textContent = 'Guardando…';
     try{
       const {hash, salt} = await hashPassword(p1, null);
-      u.passwordHash = hash;
-      u.salt = salt;
+      u.passwordHash = hash; u.salt = salt;
       log('user.password', `Contraseña cambiada para ${u.username}`, u.id);
-      await saveData();
-      toast('Contraseña actualizada','ok');
-      closeModal();
-    }catch(e){
-      errEl.textContent = e.message || 'Error al guardar';
-      btn.disabled = false; btn.textContent = 'Guardar contraseña';
-    }
+      await saveData(); toast('Contraseña actualizada','ok'); closeModal();
+    }catch(e){ errEl.textContent = e.message || 'Error al guardar'; btn.disabled = false; btn.textContent = 'Guardar contraseña'; }
   });
 }
 
@@ -793,19 +954,168 @@ function adminCuadrante(body){
   });
 }
 
+/* =========================================================
+   ADMIN SOLICITUDES — con filtros, edición y borrado
+   ========================================================= */
 function adminSolicitudes(body){
-  const pending = DB.requests.filter(r=>r.status==='pendiente');
-  const rows = pending.map(r=>{ const u = DB.users.find(x=>x.id===r.userId); return `<tr><td>${esc(u?.name||'?')}</td><td>${r.date}</td><td>${esc(r.type)}</td><td class="small muted">${esc(r.comment||'')}</td><td style="white-space:nowrap"><button data-approve="${r.id}" style="font-size:12px;padding:4px 10px">Autorizar</button> <button class="danger" data-deny="${r.id}" style="font-size:12px;padding:4px 10px">Denegar</button></td></tr>`; }).join('') || `<tr><td colspan="5" class="muted" style="text-align:center;padding:20px">Sin pendientes</td></tr>`;
-  body.innerHTML = `<div class="panel"><h3>Solicitudes pendientes</h3><table class="data-table"><thead><tr><th>Componente</th><th>Fecha</th><th>Tipo</th><th>Comentario</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
-  $$('[data-approve]', body).forEach(b=>b.addEventListener('click', async ()=>{ const r = DB.requests.find(x=>x.id===b.dataset.approve); if(!r) return; const v = validatePermission(r.userId, r.date, DB, r.id); if(!v.ok){ toast(v.msg,'err'); return; } r.status='autorizado'; r.decidedBy=currentUser.id; r.decidedAt=new Date().toISOString(); log('request.approve',`Autorizado ${r.date}`,r.userId); await saveData(); toast('Autorizado','ok'); renderAdmin($('#viewRoot')); }));
-  $$('[data-deny]', body).forEach(b=>b.addEventListener('click', async ()=>{ const r = DB.requests.find(x=>x.id===b.dataset.deny); if(!r) return; r.status='denegado'; r.decidedBy=currentUser.id; r.decidedAt=new Date().toISOString(); log('request.deny',`Denegado ${r.date}`,r.userId); await saveData(); toast('Denegado','ok'); renderAdmin($('#viewRoot')); }));
+  const filters = ['pendiente','autorizado','denegado','cancelada','todas'];
+  const counts = {
+    pendiente: DB.requests.filter(r=>r.status==='pendiente').length,
+    autorizado: DB.requests.filter(r=>r.status==='autorizado').length,
+    denegado: DB.requests.filter(r=>r.status==='denegado').length,
+    cancelada: DB.requests.filter(r=>r.status==='cancelada').length,
+    todas: DB.requests.length
+  };
+  const list = adminReqFilter === 'todas'
+    ? DB.requests.slice()
+    : DB.requests.filter(r=>r.status===adminReqFilter);
+  list.sort((a,b)=> a.date < b.date ? 1 : -1);
+
+  const rows = list.map(r=>{
+    const u = DB.users.find(x=>x.id===r.userId);
+    const st = r.status;
+    const actions = [];
+    if(st==='pendiente'){
+      actions.push(`<button data-approve="${r.id}">Autorizar</button>`);
+      actions.push(`<button class="danger" data-deny="${r.id}">Denegar</button>`);
+    }
+    actions.push(`<button class="ghost" data-edit="${r.id}">Editar</button>`);
+    actions.push(`<button class="danger" data-delete="${r.id}">Borrar</button>`);
+    return `<tr>
+      <td>${esc(u?.name||'?')}</td>
+      <td>${r.date}${r.startDate && r.endDate && r.startDate!==r.endDate ? ` → ${r.endDate}` : ''}</td>
+      <td>${esc(r.type)}</td>
+      <td><span class="badge ${st==='autorizado'?'ok':st==='denegado'?'deny':st==='cancelada'?'info':'pend'}">${st}</span></td>
+      <td class="small muted">${esc(r.comment||'')}</td>
+      <td><div class="actions-inline">${actions.join('')}</div></td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="6" class="muted" style="text-align:center;padding:20px">Sin solicitudes en este filtro</td></tr>`;
+
+  body.innerHTML = `<div class="panel">
+    <h3>Solicitudes</h3>
+    <div class="row tight" style="gap:6px;margin-bottom:10px;flex-wrap:wrap">
+      ${filters.map(f=>`<button class="secondary" data-filter="${f}" style="${f===adminReqFilter?'background:var(--brand2);color:#fff':''}">${cap(f)} (${counts[f]})</button>`).join('')}
+    </div>
+    <table class="data-table"><thead>
+      <tr><th>Componente</th><th>Fecha</th><th>Tipo</th><th>Estado</th><th>Comentario</th><th>Acciones</th></tr>
+    </thead><tbody>${rows}</tbody></table>
+  </div>`;
+
+  $$('[data-filter]', body).forEach(b=>b.addEventListener('click', ()=>{
+    adminReqFilter = b.dataset.filter; renderAdmin($('#viewRoot'));
+  }));
+
+  $$('[data-approve]', body).forEach(b=>b.addEventListener('click', async ()=>{
+    const r = DB.requests.find(x=>x.id===b.dataset.approve); if(!r) return;
+    const v = validatePermission(r.userId, r.date, DB, r.id);
+    if(!v.ok){ toast(v.msg,'err'); return; }
+    r.status='autorizado'; r.decidedBy=currentUser.id; r.decidedAt=new Date().toISOString();
+    log('request.approve',`Autorizado ${r.date}`,r.userId);
+    await saveData(); toast('Autorizado','ok'); renderAdmin($('#viewRoot'));
+  }));
+  $$('[data-deny]', body).forEach(b=>b.addEventListener('click', async ()=>{
+    const r = DB.requests.find(x=>x.id===b.dataset.deny); if(!r) return;
+    r.status='denegado'; r.decidedBy=currentUser.id; r.decidedAt=new Date().toISOString();
+    log('request.deny',`Denegado ${r.date}`,r.userId);
+    await saveData(); toast('Denegado','ok'); renderAdmin($('#viewRoot'));
+  }));
+  $$('[data-edit]', body).forEach(b=>b.addEventListener('click', ()=>openEditRequestModal(b.dataset.edit, 'admin')));
+  $$('[data-delete]', body).forEach(b=>b.addEventListener('click', async ()=>{
+    const r = DB.requests.find(x=>x.id===b.dataset.delete); if(!r) return;
+    if(!confirm(`¿Borrar definitivamente la solicitud de ${DB.users.find(u=>u.id===r.userId)?.name||'?'} del ${r.date}?`)) return;
+    DB.requests = DB.requests.filter(x=>x.id!==r.id);
+    log('request.delete', `Borrada ${r.date} (${r.status})`, r.userId);
+    await saveData(); toast('Borrada','ok'); renderAdmin($('#viewRoot'));
+  }));
 }
 
+/* =========================================================
+   ADMIN AUSENCIAS — edición y borrado
+   ========================================================= */
 function adminAusencias(body){
-  const rows = DB.absences.sort((a,b)=>a.startDate<b.startDate?1:-1).slice(0,50).map(a=>{ const u = DB.users.find(x=>x.id===a.userId); return `<tr><td>${esc(u?.name||'?')}</td><td>${a.startDate}${a.startDate!==a.endDate?' → '+a.endDate:''}</td><td>${esc(a.type)}</td><td>${a.countsAsRest?'<span class="badge ok">Sí</span>':'<span class="badge deny">No</span>'}</td><td><button class="ghost" data-delabs="${a.id}" style="font-size:12px;padding:4px 8px">Borrar</button></td></tr>`; }).join('') || `<tr><td colspan="5" class="muted" style="text-align:center;padding:20px">Sin ausencias</td></tr>`;
-  body.innerHTML = `<div class="panel"><h3>Registrar ausencia</h3><form id="absForm"><div class="row"><div><label>Componente</label><select name="userId">${DB.users.filter(u=>u.active!==false).map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select></div><div><label>Tipo</label><select name="type">${ABSENCE_TYPES.map(t=>`<option>${t}</option>`).join('')}</select></div></div><div class="row" style="margin-top:8px"><div><label>Desde</label><input type="date" name="startDate" required value="${todayStr()}"></div><div><label>Hasta</label><input type="date" name="endDate" required value="${todayStr()}"></div><div><label>Computa</label><select name="countsAsRest"><option value="yes">Sí</option><option value="no">No</option></select></div></div><div class="actions"><button type="submit">Registrar</button></div></form></div><div class="panel"><h3>Ausencias</h3><table class="data-table"><thead><tr><th>Componente</th><th>Fechas</th><th>Tipo</th><th>Computa</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
-  $('#absForm').addEventListener('submit', async e=>{ e.preventDefault(); const fd = new FormData(e.target); const a = { id: uid(), userId: fd.get('userId'), type: fd.get('type'), startDate: fd.get('startDate'), endDate: fd.get('endDate'), countsAsRest: fd.get('countsAsRest') === 'yes', createdAt: new Date().toISOString() }; if(a.endDate < a.startDate){ toast('Rango inválido','err'); return; } DB.absences.push(a); log('absence.create',`${a.type} ${a.startDate}→${a.endDate}`,a.userId); await saveData(); toast('Registrada','ok'); renderAdmin($('#viewRoot')); });
-  $$('[data-delabs]', body).forEach(b=>b.addEventListener('click', async ()=>{ if(!confirm('¿Borrar?')) return; DB.absences = DB.absences.filter(a=>a.id!==b.dataset.delabs); log('absence.delete','Ausencia eliminada'); await saveData(); renderAdmin($('#viewRoot')); }));
+  const rows = DB.absences.slice().sort((a,b)=>a.startDate<b.startDate?1:-1).slice(0,100).map(a=>{
+    const u = DB.users.find(x=>x.id===a.userId);
+    return `<tr>
+      <td>${esc(u?.name||'?')}</td>
+      <td>${a.startDate}${a.startDate!==a.endDate?' → '+a.endDate:''}</td>
+      <td>${esc(a.type)}</td>
+      <td>${a.countsAsRest?'<span class="badge ok">Sí</span>':'<span class="badge deny">No</span>'}</td>
+      <td><div class="actions-inline"><button class="ghost" data-editabs="${a.id}">Editar</button><button class="danger" data-delabs="${a.id}">Borrar</button></div></td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="5" class="muted" style="text-align:center;padding:20px">Sin ausencias</td></tr>`;
+
+  body.innerHTML = `<div class="panel"><h3>Registrar ausencia</h3>
+    <form id="absForm">
+      <div class="row">
+        <div><label>Componente</label><select name="userId">${DB.users.filter(u=>u.active!==false).map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select></div>
+        <div><label>Tipo</label><select name="type">${ABSENCE_TYPES.map(t=>`<option>${t}</option>`).join('')}</select></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div><label>Desde</label><input type="date" name="startDate" required value="${todayStr()}"></div>
+        <div><label>Hasta</label><input type="date" name="endDate" required value="${todayStr()}"></div>
+        <div><label>Computa</label><select name="countsAsRest"><option value="yes">Sí</option><option value="no">No</option></select></div>
+      </div>
+      <div class="actions"><button type="submit">Registrar</button></div>
+    </form>
+  </div>
+  <div class="panel"><h3>Ausencias</h3>
+    <table class="data-table"><thead><tr><th>Componente</th><th>Fechas</th><th>Tipo</th><th>Computa</th><th>Acciones</th></tr></thead><tbody>${rows}</tbody></table>
+  </div>`;
+
+  $('#absForm').addEventListener('submit', async e=>{
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const a = { id: uid(), userId: fd.get('userId'), type: fd.get('type'), startDate: fd.get('startDate'), endDate: fd.get('endDate'), countsAsRest: fd.get('countsAsRest') === 'yes', createdAt: new Date().toISOString() };
+    if(a.endDate < a.startDate){ toast('Rango inválido','err'); return; }
+    DB.absences.push(a);
+    log('absence.create',`${a.type} ${a.startDate}→${a.endDate}`,a.userId);
+    await saveData(); toast('Registrada','ok'); renderAdmin($('#viewRoot'));
+  });
+  $$('[data-delabs]', body).forEach(b=>b.addEventListener('click', async ()=>{
+    const a = DB.absences.find(x=>x.id===b.dataset.delabs);
+    if(!a || !confirm(`¿Borrar ausencia de ${DB.users.find(u=>u.id===a.userId)?.name||'?'} (${a.startDate}${a.startDate!==a.endDate?'→'+a.endDate:''})?`)) return;
+    DB.absences = DB.absences.filter(x=>x.id!==a.id);
+    log('absence.delete',`${a.type} ${a.startDate}→${a.endDate}`,a.userId);
+    await saveData(); renderAdmin($('#viewRoot'));
+  }));
+  $$('[data-editabs]', body).forEach(b=>b.addEventListener('click', ()=>openEditAbsenceModal(b.dataset.editabs)));
+}
+
+function openEditAbsenceModal(absId){
+  const a = DB.absences.find(x=>x.id===absId);
+  if(!a) return;
+  const u = DB.users.find(x=>x.id===a.userId);
+  modal(`
+    <h3>✏️ Editar ausencia</h3>
+    <p class="small muted" style="margin-top:0">${esc(u?.name || '?')}</p>
+    <div class="row">
+      <div><label>Tipo</label><select id="editAbsType">${ABSENCE_TYPES.map(t=>`<option ${t===a.type?'selected':''}>${t}</option>`).join('')}</select></div>
+      <div><label>Computa</label><select id="editAbsCounts"><option value="yes" ${a.countsAsRest?'selected':''}>Sí</option><option value="no" ${!a.countsAsRest?'selected':''}>No</option></select></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div><label>Desde</label><input type="date" id="editAbsStart" value="${a.startDate}"></div>
+      <div><label>Hasta</label><input type="date" id="editAbsEnd" value="${a.endDate}"></div>
+    </div>
+    <div class="err small" id="editAbsErr" style="color:var(--danger);min-height:18px;margin-top:8px"></div>
+    <div class="actions"><button class="secondary" id="editAbsCancel">Cancelar</button><button id="editAbsSave">Guardar cambios</button></div>
+  `);
+  $('#editAbsCancel').addEventListener('click', closeModal);
+  $('#editAbsSave').addEventListener('click', async ()=>{
+    const errEl = $('#editAbsErr'); errEl.textContent = '';
+    const ns = $('#editAbsStart').value, ne = $('#editAbsEnd').value;
+    if(!ns || !ne){ errEl.textContent = 'Fechas obligatorias.'; return; }
+    if(ne < ns){ errEl.textContent = 'La fecha final no puede ser anterior a la inicial.'; return; }
+    const old = `${a.startDate}→${a.endDate}`;
+    a.startDate = ns; a.endDate = ne;
+    a.type = $('#editAbsType').value;
+    a.countsAsRest = $('#editAbsCounts').value === 'yes';
+    a.editedAt = new Date().toISOString();
+    a.editedBy = currentUser.id;
+    log('absence.edit', `${old} → ${a.startDate}→${a.endDate}`, a.userId);
+    try{
+      await saveData(); toast('Ausencia actualizada','ok'); closeModal(); renderAdmin($('#viewRoot'));
+    }catch(e){ errEl.textContent = e?.message || 'Error al guardar'; }
+  });
 }
 
 function adminEstadisticas(body){
@@ -844,7 +1154,7 @@ function importJSONFlow(fromLogin){
   input.click();
 }
 
-function resetInactivityTimer(){ if(inactivityTimer) clearTimeout(inactivityTimer); if(!DB || !currentUser) return; const minutes = Number(DB.config?.inactivityMinutes) || 30; const ms = Math.max(5, Math.min(240, minutes)) * 60000; inactivityTimer = setTimeout(async ()=>{ if(!currentUser) return; log('session.lock','Bloqueo por inactividad'); currentUser = null; if(inactivityTimer){ clearTimeout(inactivityTimer); inactivityTimer=null; } await saveData(); toast('Sesión bloqueada',''); renderApp(); }, ms); }
+function resetInactivityTimer(){ if(inactivityTimer) clearTimeout(inactivityTimer); if(!DB || !currentUser) return; const minutes = Number(DB.config?.inactivityMinutes) || 30; const ms = Math.max(5, Math.min(240, minutes)) * 60000; inactivityTimer = setTimeout(async ()=>{ if(!currentUser) return; log('session.lock','Bloqueo por inactividad'); currentUser = null; clearSession(); if(inactivityTimer){ clearTimeout(inactivityTimer); inactivityTimer=null; } await saveData(); toast('Sesión bloqueada',''); renderApp(); }, ms); }
 function startInactivityTimer(){ if(!inactivityHandlersInstalled){ const reset = ()=>resetInactivityTimer(); ['click','keydown','pointerdown','touchstart'].forEach(ev=>document.addEventListener(ev, reset, {passive:true})); inactivityHandlersInstalled = true; } resetInactivityTimer(); }
 
 function setupScreenHTML(){
