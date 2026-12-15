@@ -210,6 +210,20 @@ const MONTHS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto
 
 const MIN_WORKING_NIGHT = 4;
 
+/* Validación de hora HH:MM (24h) */
+function isValidTime(t){
+  if(typeof t !== 'string') return false;
+  const m = t.match(/^([01]\d|2[0-3]):([0-5]\d)$/);
+  return !!m;
+}
+/* Compara dos HH:MM; devuelve true si a < b */
+function timeLT(a, b){ return a < b; }
+/* Recorta :00 final para mostrar en celdas estrechas */
+function shortTime(t){
+  if(!isValidTime(t)) return t || '';
+  return t.endsWith(':00') ? t.slice(0,2) : t;
+}
+
 function toast(msg, type='', ms=3200){
   const el = document.createElement('div');
   el.className = 'toast '+type;
@@ -294,7 +308,7 @@ let inactivityHandlersInstalled = false;
 let currentView = 'dashboard';
 let currentMonth = todayStr().slice(0,7);
 let currentTab = '';
-let adminReqFilter = 'pendiente'; // filtro pestaña admin solicitudes: pendiente | autorizado | denegado | cancelada | todas
+let adminReqFilter = 'pendiente';
 
 /* ===== PERSISTENCIA DE SESIÓN ===== */
 const SESSION_KEY = 'cuadrante_currentUser_v1';
@@ -676,7 +690,7 @@ function calendarHTML(monthStr){
       if(abs){ cls='sh-B'; label='AUS'; sub=abs.type.slice(0,3); }
       else if(ap){ cls='sh-P'; label='P'; sub='AUT'; }
       else if(pend){ cls='sh-'+sh+' sh-PEND'; label=sh; sub='PEND'; }
-      else { cls='sh-'+sh; label=sh; if(sh==='N'){ const phase = releaseByUserDate.get(`${dateStr}|${u.id}`); if(phase===1) sub=`L${cfg.firstReleaseTime}`; else if(phase===2) sub=`L${cfg.secondReleaseTime}`; } }
+      else { cls='sh-'+sh; label=sh; if(sh==='N'){ const phase = releaseByUserDate.get(`${dateStr}|${u.id}`); if(phase===1) sub=`L${shortTime(cfg.firstReleaseTime)}`; else if(phase===2) sub=`L${shortTime(cfg.secondReleaseTime)}`; } }
       const isToday = dateStr===todayStr() ? ' today' : '';
       body += `<td class="${cls}${isToday}" data-date="${dateStr}" data-user="${u.id}">${label}${sub?`<span class="sub">${esc(sub)}</span>`:''}</td>`;
     }
@@ -777,7 +791,6 @@ function renderMisSolicitudes(root){
 
 /* =========================================================
    MODAL: EDITAR SOLICITUD (fecha, tipo, comentario)
-   scope: 'user' (solo si pendiente) | 'admin' (cualquiera)
    ========================================================= */
 function openEditRequestModal(reqId, scope){
   const r = DB.requests.find(x=>x.id===reqId);
@@ -822,7 +835,6 @@ function openEditRequestModal(reqId, scope){
     if(newDate === r.date && newType === r.type && newComment === (r.comment||'')){
       toast('Sin cambios',''); closeModal(); return;
     }
-    // Validar solo si cambia la fecha
     if(newDate !== r.date){
       const v = validatePermission(r.userId, newDate, DB, r.id);
       if(!v.ok){ errEl.textContent = v.msg; return; }
@@ -854,7 +866,7 @@ function renderProximasNoches(root){
     const absent = n.absent.map(u=>`${esc(u.name.split(' ')[0])}${pendingIds.has(u.id)?' (pendiente)':''}`).join(', ')||'—';
     return `<tr><td><strong>${n.date}</strong><br><span class="small muted">${DOW[parseDate(n.date).getDay()]}</span></td><td>${n.phase1?esc(n.phase1.name):'—'}</td><td>${n.phase2.map(u=>esc(u.name)).join(', ')||'—'}</td><td>${n.working.map(u=>esc(u.name.split(' ')[0])).join(', ')||'—'}</td><td class="small muted">${absent}</td><td>${n.staffingShortage ? `<span class="badge deny">FALTAN ${n.staffingShortage}</span>` : `<span class="badge ok">OK</span>`}</td></tr>`;
   }).join('') || `<tr><td colspan="6" class="muted" style="text-align:center;padding:20px">Sin noches próximas</td></tr>`;
-  root.innerHTML = `<div class="panel"><h3>Próximas libranzas nocturnas</h3><table class="data-table"><thead><tr><th>Fecha</th><th>Salida 1ª</th><th>Salidas 2ª</th><th>Permanecen</th><th>Ausentes</th><th>Cobertura</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  root.innerHTML = `<div class="panel"><h3>Próximas libranzas nocturnas</h3><p class="small muted" style="margin-top:-6px">Salida 1ª: <strong>${esc(cfg.firstReleaseTime)}</strong> · Salida 2ª: <strong>${esc(cfg.secondReleaseTime)}</strong></p><table class="data-table"><thead><tr><th>Fecha</th><th>Salida 1ª</th><th>Salidas 2ª</th><th>Permanecen</th><th>Ausentes</th><th>Cobertura</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 function renderHistorial(root){
@@ -942,20 +954,51 @@ function openChangePasswordModal(userId){
   });
 }
 
+/* =========================================================
+   ADMIN CUADRANTE — horas de libranza libres
+   ========================================================= */
 function adminCuadrante(body){
   const c = DB.config;
-  body.innerHTML = `<div class="panel"><h3>Configuración</h3><div class="row"><div><label>Inicio ciclo</label><input type="date" id="cfgStart" value="${c.cycleStart}"></div><div><label>Días M</label><input type="number" id="cfgM" value="${c.morningDays}" min="0" max="30"></div><div><label>Días T</label><input type="number" id="cfgT" value="${c.afternoonDays}" min="0" max="30"></div><div><label>Días N</label><input type="number" id="cfgN" value="${c.nightDays}" min="0" max="30"></div><div><label>Días L</label><input type="number" id="cfgL" value="${c.restDays}" min="0" max="30"></div></div><div class="row" style="margin-top:12px"><div><label>Salida 1ª</label><select id="cfgR1"><option value="00:00" ${c.firstReleaseTime==='00:00'?'selected':''}>00:00</option><option value="01:00" ${c.firstReleaseTime==='01:00'?'selected':''}>01:00</option></select></div><div><label>Salida 2ª</label><select id="cfgR2"><option value="03:30" ${c.secondReleaseTime==='03:30'?'selected':''}>03:30</option><option value="04:30" ${c.secondReleaseTime==='04:30'?'selected':''}>04:30</option></select></div></div><div style="margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#f8fafc"><label style="display:flex;align-items:center;gap:9px;text-transform:none;color:var(--ink);font-size:13px"><input type="checkbox" id="cfgIncludeSub" style="width:auto" ${c.includeSubinspectorInNightReleases===true?'checked':''}> Incluir Subinspector en libranzas nocturnas</label></div><div class="actions"><button id="saveCfgBtn">Guardar</button></div></div>`;
+  body.innerHTML = `<div class="panel"><h3>Configuración</h3>
+    <div class="row">
+      <div><label>Inicio ciclo</label><input type="date" id="cfgStart" value="${c.cycleStart}"></div>
+      <div><label>Días M</label><input type="number" id="cfgM" value="${c.morningDays}" min="0" max="30"></div>
+      <div><label>Días T</label><input type="number" id="cfgT" value="${c.afternoonDays}" min="0" max="30"></div>
+      <div><label>Días N</label><input type="number" id="cfgN" value="${c.nightDays}" min="0" max="30"></div>
+      <div><label>Días L</label><input type="number" id="cfgL" value="${c.restDays}" min="0" max="30"></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div><label>Hora salida 1ª</label><input type="time" id="cfgR1" value="${esc(c.firstReleaseTime)}" step="60"></div>
+      <div><label>Hora salida 2ª</label><input type="time" id="cfgR2" value="${esc(c.secondReleaseTime)}" step="60"></div>
+    </div>
+    <p class="help">Puedes elegir cualquier hora (HH:MM, 24h). La salida 1ª debe ser anterior a la 2ª.</p>
+    <div style="margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#f8fafc">
+      <label style="display:flex;align-items:center;gap:9px;text-transform:none;color:var(--ink);font-size:13px"><input type="checkbox" id="cfgIncludeSub" style="width:auto" ${c.includeSubinspectorInNightReleases===true?'checked':''}> Incluir Subinspector en libranzas nocturnas</label>
+    </div>
+    <div class="err small" id="cfgErr" style="color:var(--danger);min-height:18px;margin-top:8px"></div>
+    <div class="actions"><button id="saveCfgBtn">Guardar</button></div>
+  </div>`;
   $('#saveCfgBtn').addEventListener('click', async ()=>{
+    const errEl = $('#cfgErr'); errEl.textContent = '';
+    const r1 = $('#cfgR1').value, r2 = $('#cfgR2').value;
+    if(!isValidTime(r1)){ errEl.textContent = 'Hora de salida 1ª no válida (formato HH:MM).'; return; }
+    if(!isValidTime(r2)){ errEl.textContent = 'Hora de salida 2ª no válida (formato HH:MM).'; return; }
+    if(!timeLT(r1, r2)){ errEl.textContent = 'La salida 1ª debe ser anterior a la salida 2ª.'; return; }
     const n = id => parseInt($(id).value) || 0;
-    Object.assign(DB.config, { cycleStart:$('#cfgStart').value, morningDays:n('#cfgM'), afternoonDays:n('#cfgT'), nightDays:n('#cfgN'), restDays:n('#cfgL'), firstReleaseTime:$('#cfgR1').value, secondReleaseTime:$('#cfgR2').value, includeSubinspectorInNightReleases:$('#cfgIncludeSub').checked });
+    Object.assign(DB.config, {
+      cycleStart:$('#cfgStart').value,
+      morningDays:n('#cfgM'), afternoonDays:n('#cfgT'), nightDays:n('#cfgN'), restDays:n('#cfgL'),
+      firstReleaseTime: r1, secondReleaseTime: r2,
+      includeSubinspectorInNightReleases:$('#cfgIncludeSub').checked
+    });
     syncNightRotationLists(DB);
-    log('config.update','Configuración actualizada');
+    log('config.update', `Horas libranza: 1ª ${r1} · 2ª ${r2}`);
     await saveData(); toast('Guardado','ok'); renderAdmin($('#viewRoot'));
   });
 }
 
 /* =========================================================
-   ADMIN SOLICITUDES — con filtros, edición y borrado
+   ADMIN SOLICITUDES — filtros, edición y borrado
    ========================================================= */
 function adminSolicitudes(body){
   const filters = ['pendiente','autorizado','denegado','cancelada','todas'];
@@ -966,9 +1009,7 @@ function adminSolicitudes(body){
     cancelada: DB.requests.filter(r=>r.status==='cancelada').length,
     todas: DB.requests.length
   };
-  const list = adminReqFilter === 'todas'
-    ? DB.requests.slice()
-    : DB.requests.filter(r=>r.status===adminReqFilter);
+  const list = adminReqFilter === 'todas' ? DB.requests.slice() : DB.requests.filter(r=>r.status===adminReqFilter);
   list.sort((a,b)=> a.date < b.date ? 1 : -1);
 
   const rows = list.map(r=>{
@@ -1004,7 +1045,6 @@ function adminSolicitudes(body){
   $$('[data-filter]', body).forEach(b=>b.addEventListener('click', ()=>{
     adminReqFilter = b.dataset.filter; renderAdmin($('#viewRoot'));
   }));
-
   $$('[data-approve]', body).forEach(b=>b.addEventListener('click', async ()=>{
     const r = DB.requests.find(x=>x.id===b.dataset.approve); if(!r) return;
     const v = validatePermission(r.userId, r.date, DB, r.id);
@@ -1241,6 +1281,13 @@ function normalize(data){
   data.config.includeSubinspectorInNightReleases = data.config.includeSubinspectorInNightReleases === true;
   data.config.minWorkingNight = MIN_WORKING_NIGHT;
   data.config.shiftTimes = Object.assign({}, defaults.shiftTimes, data.config.shiftTimes||{});
+  /* Horas de libranza: si vienen como valor válido HH:MM se respetan; si no, se cae al default */
+  if(!isValidTime(data.config.firstReleaseTime)) data.config.firstReleaseTime = defaults.firstReleaseTime;
+  if(!isValidTime(data.config.secondReleaseTime)) data.config.secondReleaseTime = defaults.secondReleaseTime;
+  if(!timeLT(data.config.firstReleaseTime, data.config.secondReleaseTime)){
+    data.config.firstReleaseTime = defaults.firstReleaseTime;
+    data.config.secondReleaseTime = defaults.secondReleaseTime;
+  }
   data.users = Array.isArray(data.users) ? data.users : [];
   data.requests = Array.isArray(data.requests) ? data.requests : [];
   data.absences = Array.isArray(data.absences) ? data.absences : [];
